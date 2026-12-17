@@ -36,6 +36,12 @@ button{cursor:pointer}
 .brand small{color:var(--mute);font-size:13px}
 @media(max-width:420px){.brand small{display:none}}
 .tr{display:flex;align-items:center;gap:8px}
+.stt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.st{text-align:center;padding:12px 6px;margin:0}.st b{display:block;font-size:26px;line-height:1.1}.st span{font-size:13px;color:var(--mute)}
+.upr{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.upr:first-of-type{border-top:0}.upr b{color:var(--done)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}.ph h3{margin:0}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}.pm small{display:block;font-size:12px;color:var(--mute)}.pm b{font-size:17px}
+.spk{display:block;width:100%;height:64px;margin:6px 0}
+.plog div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}.plog div span:first-child{color:var(--mute);white-space:nowrap}.plog div span:last-child{text-align:right}
 .tin{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:8px 12px;font-size:17px;font-weight:600}
 .eh2{display:flex;gap:8px;align-items:center}.eh2 .exn{font-size:19px}
 .xb{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--warn);font-weight:700;font-size:13px}
@@ -169,6 +175,7 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
   <button data-m="log" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</button>
   <button data-m="hist" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-m="stats" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M15 7h3v3"/></svg>Progress</button>
   <button data-m="edit" aria-pressed="false" id="edtab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit plan</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -382,6 +389,41 @@ function renderHist(){
   else h+=`<div class="empty"><b>No saved workouts yet</b>Finish a workout and tap Save workout. It shows up on the calendar.</div>`;
   return h+foot;
 }
+function exData(){const ex={},add=(n,date,sets,type)=>{n=String(n||"").trim();if(!n)return;const k=n.toLowerCase().replace(/\s+/g," ");
+    const ok=sets.map(x=>({w:parseFloat(x.w),r:parseFloat(x.r),s:parseFloat(x.s)})).filter(x=>x.w||x.r||x.s);if(!ok.length)return;
+    if(type==="lift"&&!ok.some(x=>x.w))type="reps";const kk=k+"|"+type;
+    const e=ex[kk]=ex[kk]||{n,type,days:[]};e.days.push({date,sets:ok})};
+  vis().forEach(l=>{const date=l.date||"";
+    if(l.items){l.items.forEach(i=>add(i.n,date,i.sets||[],"lift"));return}
+    const p=plans&&plans[l.day];
+    if(l.sets&&p){p.items.forEach(i=>{if(["lift","reps","time"].includes(i.type)&&l.sets[i.id])add(i.n,date,l.sets[i.id],i.type)});return}
+    String(l.text||"").split("\n").slice(1).forEach(line=>{const m=line.match(/^([^:]+):\s*(.+)$/);if(!m||/^(Felt|Notes|Warm|Cool|Steady)/i.test(m[1]))return;
+      const parts=m[2].split(",").map(x=>x.trim());
+      if(parts.every(x=>/×/.test(x)))add(m[1],date,parts.map(x=>{const [w,r]=x.split("×");return{w:parseFloat(w),r:parseFloat(r)}}),"lift");
+      else if(parts.every(x=>/^\d+s$/.test(x)))add(m[1],date,parts.map(x=>({s:parseFloat(x)})),"time");
+      else if(parts.every(x=>/^\d+( reps)?$/.test(x)))add(m[1],date,parts.map(x=>({r:parseFloat(x)})),"reps")})});
+  return Object.values(ex).map(e=>{e.days.sort((a,b)=>a.date.localeCompare(b.date));
+    const key=x=>e.type==="time"?x.s||0:e.type==="reps"?x.r||0:(x.w||0);
+    e.top=e.days.map(d=>Math.max(...d.sets.map(key)));e.best=Math.max(...e.top);e.last=e.days[e.days.length-1];
+    e.change=e.top[e.top.length-1]-e.top[0];return e}).sort((a,b)=>b.last.date.localeCompare(a.last.date)||a.n.localeCompare(b.n))}
+function unitOf(e){return e.type==="time"?"s":e.type==="reps"?" reps":" lb"}
+function setTxt(e,x){return e.type==="time"?`${x.s}s`:e.type==="reps"?`${x.r}`:x.r?`${x.w||0} × ${x.r}`:`${x.w||0} lb`}
+function spark(e){const v=e.top;if(v.length<2)return"";const W=300,H=64,p=8,mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1;
+  const pts=v.map((y,i)=>[p+i*(W-2*p)/(v.length-1),H-p-(y-mn)/sp*(H-2*p)]);
+  return `<svg class="spk" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(e.n)}: ${v.join(", ")}${esc(unitOf(e))} over ${v.length} workouts"><polyline points="${pts.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/>`).join("")}</svg>`}
+function renderStats(){
+  const L=vis(),ex=exData(),today=localDate(),wk=new Date();wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=localDate(wk);
+  const nW=L.length,thisWk=L.filter(l=>(l.date||"")>=ws&&(l.date||"")<=today).length,nSets=ex.reduce((t,e)=>t+e.days.reduce((u,d)=>u+d.sets.length,0),0);
+  const ups=ex.filter(e=>e.change>0).sort((a,b)=>b.change-a.change);
+  let h=banner()+`<div class="dh"><div><h2>Progress</h2><div class="when2">Updates every time a workout is saved</div></div></div>
+  <div class="stt">${[[nW,"Workouts"],[thisWk,"This week"],[nSets,"Sets logged"]].map(([v,l])=>`<div class="card st"><b class="num">${v}</b><span>${l}</span></div>`).join("")}</div>`;
+  if(ups.length)h+=`<div class="card"><h3>Going up</h3>${ups.slice(0,4).map(e=>`<div class="upr"><span>${esc(e.n)}</span><b class="num">+${+e.change.toFixed(1)}${esc(unitOf(e))}</b></div>`).join("")}</div>`;
+  if(!ex.length)return h+`<div class="empty"><b>Nothing to show yet</b>Save a workout with weights or reps and it shows up here.</div>`;
+  h+=`<div class="hgroup">Every exercise</div>`+ex.map(e=>{const d=e.days.length,ch=e.change;
+    return `<div class="card pex"><div class="ph"><h3>${esc(e.n)}</h3>${d>1?`<span class="pill ${ch>0?"Easy":ch<0?"Hard":""}">${ch>0?"+":""}${+ch.toFixed(1)}${esc(unitOf(e))}</span>`:`<span class="pill">First time</span>`}</div>
+    <div class="pm"><div><small>Best</small><b class="num">${+e.best.toFixed(1)}${esc(unitOf(e))}</b></div><div><small>Last time</small><b class="num">${esc(nice(e.last.date).replace(/^\w+, /,""))}</b></div><div><small>Workouts</small><b class="num">${d}</b></div></div>
+    ${spark(e)}<div class="plog">${e.days.slice(-4).reverse().map(x=>`<div><span>${esc(nice(x.date).replace(/^\w+, /,""))}</span><span class="num">${x.sets.map(s=>esc(setTxt(e,s))).join(", ")}</span></div>`).join("")}</div></div>`}).join("");
+  return h}
 function renderEdit(){
   const p=ed||(ed=JSON.parse(JSON.stringify((plans&&plans[ek()])||{title:"",warmup:[],items:[]})));
   let h=`<div class="banner">${isMe()?"Editing your own plan. Mason can't see it.":`Changes update ${esc(dayName(ek()))} for everyone. Only the app's owner can save them.`}</div>${isMe()?`<div class="mday" role="group" aria-label="Which day">${ME.map(k=>`<button data-me="${k}" aria-pressed="${k===ek()}"><b>Day ${k[1]}</b></button>`).join("")}</div>`:""}
@@ -405,7 +447,7 @@ function render(){
   if(a&&a.closest?.("main")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;renderTop();return}
   pend=false;renderTop();
   if(!plans)return;
-  $("main").innerHTML=S.mode==="log"?renderLog():S.mode==="hist"?renderHist():renderEdit();
+  $("main").innerHTML=S.mode==="log"?renderLog():S.mode==="hist"?renderHist():S.mode==="stats"?renderStats():renderEdit();
 }
 document.addEventListener("change",e=>{if(e.target.classList?.contains("exn")){pend=true}});
 addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.("main input,main textarea,main select"))render()},60));
@@ -465,7 +507,10 @@ async function saveLog(b){
   const p=plan(),d=draft();
   const any=Object.values(d.sets||{}).some(a=>(a||[]).some(x=>x&&Object.values(x).some(Boolean)));
   if(!any&&!d.notes&&!(d.wu||"").trim()){toast("Fill in at least one set before saving");return}
-  const rec={day:dk(),title:p.title,date:S.date,wu:d.wu||"",feel:d.feel||"",notes:d.notes||"",text:summary(p,d),sets:d.sets,at:Date.now()};
+  const old=allLogs().find(l=>l.date===S.date&&l.day===dk()),filled=a=>(a||[]).some(x=>x&&Object.entries(x).some(([k,v])=>k!=="c"&&v));
+  const sets=Object.assign({},d.sets||{});if(old&&old.sets)for(const k in old.sets)if(!filled(sets[k]))sets[k]=old.sets[k];
+  const m={...d,sets,feel:d.feel||old?.feel||"",notes:d.notes||old?.notes||"",wu:d.wu||old?.wu||""};
+  const rec={day:dk(),title:p.title,date:S.date,wu:m.wu,feel:m.feel,notes:m.notes,text:summary(p,m),sets,at:Date.now()};
   b.disabled=true;b.textContent="Saving…";
   try{
     const q=queue().filter(l=>!(l.date===rec.date&&l.day===rec.day));q.push(rec);ls.set("mw-queue",q);
