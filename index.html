@@ -251,13 +251,13 @@ const ME=["e1","e2","e3","e4","e5"];
 const dayName=k=>/^e\d$/.test(k)?((plans&&plans[k]?.title)||("Day "+k[1])):DAYS.find(d=>d[0]===k)[2];
 let who=ls.get("mw-who","mason");
 const isMe=()=>who==="me"&&role==="coach";
-const mine=l=>l.day==="me";
+const mine=l=>l.day==="me"||/^e\d$/.test(l.day||"");
 
 const dayOf=ds=>{const[y,m,d]=String(ds).split("-").map(Number);const w=new Date(y,m-1,d).getDay();return w>=1&&w<=5?DAYS[w-1][0]:null};
-function nextMe(){const ls2=allLogs().filter(mine).filter(l=>(l.date||"")<S.date).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=ls2[0];return last?ME[(ME.indexOf(last.day)+1)%5]:"e1"}
-function meDay(){S.meDay=S.meDay||{};if(S.meDay[S.date])return S.meDay[S.date];const l=allLogs().find(x=>mine(x)&&x.date===S.date);return l?l.day:nextMe()}
-const dk=()=>isMe()?"me":dayOf(S.date),ek=()=>dk()||"mon";
-const dkey=()=>isMe()?S.date+"|me":S.date;
+function nextMe(){const ls2=allLogs().filter(mine).filter(l=>(l.date||"")<S.date).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=ls2[0];const k=last&&(last.plan||last.day);return ME.includes(k)?ME[(ME.indexOf(k)+1)%5]:"e1"}
+function meDay(){S.meDay=S.meDay||{};if(S.meDay[S.date])return S.meDay[S.date];const l=allLogs().find(x=>mine(x)&&x.date===S.date);const k=l&&(l.plan||l.day);return ME.includes(k)?k:nextMe()}
+const dk=()=>isMe()?"me":dayOf(S.date),ek=()=>isMe()?meDay():(dk()||"mon");
+const dkey=()=>isMe()?S.date+"|me|"+meDay():S.date;
 let S={date:localDate(),mode:"log",draft:{}};
 const SB="https://kmcfprhaooklpinrkyhk.supabase.co",KEY="sb_publishable_H2zP2ONfwY52utwBIp9Yog_DG2RYoRj";
 let plans=null,src="loading",logs=[],dbErr="",ed=null,pend=false,role=null,code=ls.get("mw-code","");
@@ -267,8 +267,10 @@ async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{metho
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)}
 const plan=()=>(plans&&dk()&&plans[dk()])||null;
 function savedLog(){return vis().find(l=>l.date===S.date&&l.day===dk())}
+function meFresh(){const p=plans&&plans[meDay()];
+  return{date:S.date,title:p?p.title.replace(/^Day \d+:\s*/,""):"",items:p?p.items.map(i=>({id:i.id,n:i.n,t:i.t||"",tw:i.w||"",tip:i.tip||"",sets:Array.from({length:Math.max(1,+i.sets||1)},()=>({w:"",r:""}))})):[],feel:"",notes:""}}
 function draft(){if(S.draft[dkey()])return S.draft[dkey()];const l=savedLog();
-  if(isMe())return S.draft[dkey()]=l?{date:S.date,title:l.title||"",items:JSON.parse(JSON.stringify(l.items||[])),feel:l.feel||"",notes:l.notes||"",fromLog:true}:{date:S.date,title:"",items:[],feel:"",notes:""};
+  if(isMe())return S.draft[dkey()]=l?{date:S.date,title:l.title||"",items:JSON.parse(JSON.stringify(l.items||[])),feel:l.feel||"",notes:l.notes||"",fromLog:true}:meFresh();
   return S.draft[dkey()]=l?{date:S.date,sets:JSON.parse(JSON.stringify(l.sets||{})),warm:{},feel:l.feel||"",notes:l.notes||"",wu:l.wu||"",fromLog:true}:{date:S.date,sets:{},warm:{},feel:"",notes:""}}
 const keep=()=>ls.set("mw-draft",S.draft);
 const queue=()=>ls.get("mw-queue",[]);
@@ -294,7 +296,7 @@ function renderProg(){
 function weekOf(ds){const[y,m,d]=ds.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return localDate(t)}
 function dateFor(k){const[y,m,d]=weekOf(S.date).split("-").map(Number);return localDate(new Date(y,m-1,d+DAYS.findIndex(x=>x[0]===k)))}
 function renderTop(){
-  const canEdit=role==="coach"&&!isMe();$("edtab").hidden=!canEdit;$("who").hidden=role!=="coach";if(!canEdit&&S.mode==="edit")S.mode="log";
+  const canEdit=role==="coach";$("edtab").hidden=!canEdit;$("who").hidden=role!=="coach";if(!canEdit&&S.mode==="edit")S.mode="log";
   document.querySelectorAll("#who button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.who===(isMe()?"me":"mason")));
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mode));
   {const q=queue().length;$("sync").textContent=!role?"":q?`${q} waiting to sync`:src==="sb"?"Synced":"Offline";}
@@ -323,10 +325,11 @@ function lastByName(n){const k=String(n||"").trim().toLowerCase();if(!k)return n
 function renderMe(){
   const d=draft(),names=[...new Set(vis().flatMap(l=>(l.items||[]).map(i=>String(i.n).trim())).filter(Boolean))].sort();
   let h=banner()+`<div class="dh"><div><h2>${esc(d.title||"My workout")}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`;
+  h+=`<div class="mday" role="group" aria-label="Which workout">${ME.map(k=>`<button data-me="${k}" aria-pressed="${k===meDay()}"><b>Day ${k[1]}</b>${esc(((plans&&plans[k]?.title)||"").replace(/^Day \d+:\s*/,"").split(" ")[0])}</button>`).join("")}</div>`;
   if(d.fromLog)h+=`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`;
   h+=`<div class="card"><label class="lbl" for="me-title">What did you train?</label><input id="me-title" class="tin" placeholder="Push, Pull, Legs, Arms…" value="${esc(d.title)}"></div><datalist id="exnames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
   d.items.forEach((it,i)=>{const prev=lastByName(it.n);
-    h+=`<div class="card ex"><div class="eh2"><input class="tin exn" id="me-n-${i}" data-mi="${i}" data-mk="n" list="exnames" placeholder="Exercise name" aria-label="Exercise ${i+1} name" value="${esc(it.n)}"><button class="xb" data-delex="${i}" aria-label="Remove ${esc(it.n||"exercise")}">✕</button></div><div class="grid"><div class="row hd"><span class="n">Set</span><span>Last time</span><span style="text-align:center">lb</span><span style="text-align:center">Reps</span><span></span></div>`;
+    h+=`<div class="card ex"><div class="eh2"><input class="tin exn" id="me-n-${i}" data-mi="${i}" data-mk="n" list="exnames" placeholder="Exercise name" aria-label="Exercise ${i+1} name" value="${esc(it.n)}"><button class="xb" data-delex="${i}" aria-label="Remove ${esc(it.n||"exercise")}">✕</button></div>${it.t||it.tw?`<p class="hint" style="margin:6px 0 2px"><b>${it.sets.length} sets · ${esc(it.t)}${it.tw?" · "+esc(it.tw):""}</b>${it.tip?"<br>"+esc(it.tip):""}</p>`:""}<div class="grid"><div class="row hd"><span class="n">Set</span><span>Last time</span><span style="text-align:center">lb</span><span style="text-align:center">Reps</span><span></span></div>`;
     it.sets.forEach((x,j)=>{h+=`<div class="row ${x.c?"on":""}"><span class="n num">${j+1}</span><span class="prev num">${esc(fmt("lift",prev?.[j]))||"–"}</span><input type="text" class="num" inputmode="decimal" id="me-${i}-${j}-w" data-mi="${i}" data-ms="${j}" data-mf="w" value="${esc(x.w||"")}" aria-label="Set ${j+1} weight"><input type="text" class="num" inputmode="numeric" id="me-${i}-${j}-r" data-mi="${i}" data-ms="${j}" data-mf="r" value="${esc(x.r||"")}" aria-label="Set ${j+1} reps"><button class="tick" data-mtick="${i}" data-ms="${j}" aria-pressed="${!!x.c}" aria-label="Mark set ${j+1} done">${CHECK}</button></div>`});
     h+=`</div><button class="btn ghost addset" data-addset="${i}">Add set</button></div>`});
   if(!d.items.length)h+=`<div class="empty"><b>No exercises yet</b>Tap Add exercise for each thing you do.</div>`;
@@ -455,7 +458,7 @@ $("main").addEventListener("click",async e=>{
 async function saveLog(b){
   if(isMe()){const d=draft();d.items=d.items.filter(i=>String(i.n).trim()||i.sets.some(x=>x.w||x.r));
     if(!d.items.some(i=>i.sets.some(x=>x.w||x.r))&&!d.notes){toast("Add at least one set before saving");return}
-    const rec={day:"me",title:d.title||"Workout",date:S.date,items:d.items,feel:d.feel||"",notes:d.notes||"",text:summary(null,d),at:Date.now()};
+    const rec={day:"me",plan:meDay(),title:d.title||"Workout",date:S.date,items:d.items,feel:d.feel||"",notes:d.notes||"",text:summary(null,d),at:Date.now()};
     b.disabled=true;b.textContent="Saving…";
     const q=queue().filter(l=>!(l.date===rec.date&&l.day===rec.day));q.push(rec);ls.set("mw-queue",q);
     const ok=await flush();toast(ok?"Workout saved and synced":"Saved on this phone. It'll sync when you're online.");delete S.draft[dkey()];keep();dbErr="";render();return}
