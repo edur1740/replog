@@ -36,6 +36,10 @@ button{cursor:pointer}
 .brand small{color:var(--mute);font-size:13px}
 @media(max-width:420px){.brand small{display:none}}
 .tr{display:flex;align-items:center;gap:8px}
+.tin{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:8px 12px;font-size:17px;font-weight:600}
+.eh2{display:flex;gap:8px;align-items:center}.eh2 .exn{font-size:19px}
+.xb{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--warn);font-weight:700;font-size:13px}
+.addset{min-height:42px;margin-top:8px;font-size:15px}
 .who{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
 .who[hidden]{display:none}
 .who button{min-height:40px;padding:0 12px;border:0;background:none;font-weight:600;font-size:14px;color:var(--mute)}
@@ -247,13 +251,13 @@ const ME=["e1","e2","e3","e4","e5"];
 const dayName=k=>/^e\d$/.test(k)?((plans&&plans[k]?.title)||("Day "+k[1])):DAYS.find(d=>d[0]===k)[2];
 let who=ls.get("mw-who","mason");
 const isMe=()=>who==="me"&&role==="coach";
-const mine=l=>/^e\d$/.test(l.day||"");
+const mine=l=>l.day==="me";
 
 const dayOf=ds=>{const[y,m,d]=String(ds).split("-").map(Number);const w=new Date(y,m-1,d).getDay();return w>=1&&w<=5?DAYS[w-1][0]:null};
 function nextMe(){const ls2=allLogs().filter(mine).filter(l=>(l.date||"")<S.date).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=ls2[0];return last?ME[(ME.indexOf(last.day)+1)%5]:"e1"}
 function meDay(){S.meDay=S.meDay||{};if(S.meDay[S.date])return S.meDay[S.date];const l=allLogs().find(x=>mine(x)&&x.date===S.date);return l?l.day:nextMe()}
-const dk=()=>isMe()?meDay():dayOf(S.date),ek=()=>dk()||"mon";
-const dkey=()=>isMe()?S.date+"|"+dk():S.date;
+const dk=()=>isMe()?"me":dayOf(S.date),ek=()=>dk()||"mon";
+const dkey=()=>isMe()?S.date+"|me":S.date;
 let S={date:localDate(),mode:"log",draft:{}};
 const SB="https://kmcfprhaooklpinrkyhk.supabase.co",KEY="sb_publishable_H2zP2ONfwY52utwBIp9Yog_DG2RYoRj";
 let plans=null,src="loading",logs=[],dbErr="",ed=null,pend=false,role=null,code=ls.get("mw-code","");
@@ -264,6 +268,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clear
 const plan=()=>(plans&&dk()&&plans[dk()])||null;
 function savedLog(){return vis().find(l=>l.date===S.date&&l.day===dk())}
 function draft(){if(S.draft[dkey()])return S.draft[dkey()];const l=savedLog();
+  if(isMe())return S.draft[dkey()]=l?{date:S.date,title:l.title||"",items:JSON.parse(JSON.stringify(l.items||[])),feel:l.feel||"",notes:l.notes||"",fromLog:true}:{date:S.date,title:"",items:[],feel:"",notes:""};
   return S.draft[dkey()]=l?{date:S.date,sets:JSON.parse(JSON.stringify(l.sets||{})),warm:{},feel:l.feel||"",notes:l.notes||"",wu:l.wu||"",fromLog:true}:{date:S.date,sets:{},warm:{},feel:"",notes:""}}
 const keep=()=>ls.set("mw-draft",S.draft);
 const queue=()=>ls.get("mw-queue",[]);
@@ -281,16 +286,16 @@ function fmt(type,x){if(!x)return"";
   if(type==="cardio")return x.t||x.d?[x.t,x.d&&x.d+" m"].filter(Boolean).join(", "):"";
   return x.x||(x.c?"Done":"")}
 
-function counts(){const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<it.sets;i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
+function counts(){if(isMe()){const d=draft();let t=0,c=0;d.items.forEach(i=>i.sets.forEach(x=>{t++;if(x.c)c++}));return[c,t]}const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<it.sets;i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
 function renderProg(){
-  const show=!!(S.mode==="log"&&plan());$("prog").hidden=!show;if(!show)return;
+  const show=!!(S.mode==="log"&&(isMe()?draft().items.length:plan()));$("prog").hidden=!show;if(!show)return;
   const[c,t]=counts();$("fill").style.width=(t?c/t*100:0)+"%";$("progt").textContent=`${c} of ${t} sets done`;
 }
 function weekOf(ds){const[y,m,d]=ds.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return localDate(t)}
 function dateFor(k){const[y,m,d]=weekOf(S.date).split("-").map(Number);return localDate(new Date(y,m-1,d+DAYS.findIndex(x=>x[0]===k)))}
 function renderTop(){
-  const canEdit=role==="coach";$("edtab").hidden=!canEdit;if(!canEdit&&S.mode==="edit")S.mode="log";
-  $("who").hidden=!canEdit;document.querySelectorAll("#who button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.who===(isMe()?"me":"mason")));
+  const canEdit=role==="coach"&&!isMe();$("edtab").hidden=!canEdit;$("who").hidden=role!=="coach";if(!canEdit&&S.mode==="edit")S.mode="log";
+  document.querySelectorAll("#who button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.who===(isMe()?"me":"mason")));
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mode));
   {const q=queue().length;$("sync").textContent=!role?"":q?`${q} waiting to sync`:src==="sb"?"Synced":"Offline";}
   renderProg();
@@ -312,9 +317,28 @@ function banner(){
   return "";
 }
 
+function lastByName(n){const k=String(n||"").trim().toLowerCase();if(!k)return null;
+  const rows=vis().filter(l=>(l.date||"")<S.date&&(l.items||[]).some(i=>String(i.n).trim().toLowerCase()===k)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return rows[0]?rows[0].items.find(i=>String(i.n).trim().toLowerCase()===k).sets:null}
+function renderMe(){
+  const d=draft(),names=[...new Set(vis().flatMap(l=>(l.items||[]).map(i=>String(i.n).trim())).filter(Boolean))].sort();
+  let h=banner()+`<div class="dh"><div><h2>${esc(d.title||"My workout")}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`;
+  if(d.fromLog)h+=`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`;
+  h+=`<div class="card"><label class="lbl" for="me-title">What did you train?</label><input id="me-title" class="tin" placeholder="Push, Pull, Legs, Arms…" value="${esc(d.title)}"></div><datalist id="exnames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+  d.items.forEach((it,i)=>{const prev=lastByName(it.n);
+    h+=`<div class="card ex"><div class="eh2"><input class="tin exn" id="me-n-${i}" data-mi="${i}" data-mk="n" list="exnames" placeholder="Exercise name" aria-label="Exercise ${i+1} name" value="${esc(it.n)}"><button class="xb" data-delex="${i}" aria-label="Remove ${esc(it.n||"exercise")}">✕</button></div><div class="grid"><div class="row hd"><span class="n">Set</span><span>Last time</span><span style="text-align:center">lb</span><span style="text-align:center">Reps</span><span></span></div>`;
+    it.sets.forEach((x,j)=>{h+=`<div class="row ${x.c?"on":""}"><span class="n num">${j+1}</span><span class="prev num">${esc(fmt("lift",prev?.[j]))||"–"}</span><input type="text" class="num" inputmode="decimal" id="me-${i}-${j}-w" data-mi="${i}" data-ms="${j}" data-mf="w" value="${esc(x.w||"")}" aria-label="Set ${j+1} weight"><input type="text" class="num" inputmode="numeric" id="me-${i}-${j}-r" data-mi="${i}" data-ms="${j}" data-mf="r" value="${esc(x.r||"")}" aria-label="Set ${j+1} reps"><button class="tick" data-mtick="${i}" data-ms="${j}" aria-pressed="${!!x.c}" aria-label="Mark set ${j+1} done">${CHECK}</button></div>`});
+    h+=`</div><button class="btn ghost addset" data-addset="${i}">Add set</button></div>`});
+  if(!d.items.length)h+=`<div class="empty"><b>No exercises yet</b>Tap Add exercise for each thing you do.</div>`;
+  h+=`<div class="acts" style="margin-bottom:10px"><button class="btn ghost" id="addex">Add exercise</button></div>`;
+  h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
+  <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything to remember next time?">${esc(d.notes)}</textarea>
+  <div class="acts"><button class="btn" id="save">Save workout</button><div class="acts2"><button class="btn ghost" id="copy">Copy results</button><button class="btn warn" id="clear">Clear entries</button></div></div></div>`;
+  return h}
 function renderLog(){
+  if(isMe())return renderMe();
   const p=plan(),d=draft();
-  const dateBar=`<div class="dh"><div><h2>${p?esc(p.title):"Rest day"}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`+(isMe()?`<div class="mday" role="group" aria-label="Which day">${ME.map(k=>`<button data-me="${k}" aria-pressed="${k===dk()}"><b>Day ${k[1]}</b>${esc(((plans&&plans[k]?.title)||"").split(":").pop().trim().split(" ")[0])}</button>`).join("")}</div>`:"");
+  const dateBar=`<div class="dh"><div><h2>${p?esc(p.title):"Rest day"}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`;
   if(!p)return banner()+dateBar+`<div class="empty"><b>${dk()?"No workout planned for this day":"No workout on weekends"}</b>${dk()?(role==="coach"?"Add one from Edit plan.":"Ask your trainer to add one."):"Use the arrows or the calendar to pick a weekday."}</div>`;
   let h=banner()+dateBar+(d.fromLog?`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`:"");
   if(!isMe()&&S.date>"2026-12-16")h+=`<div class="card"><h3>Your warmup</h3><p class="hint">Make up your own warmup and write what you did, one thing per line.</p><textarea id="wu" placeholder="5 min easy row&#10;Arm circles&#10;10 bodyweight squats">${esc(d.wu||"")}</textarea></div>`;
@@ -330,7 +354,7 @@ function renderLog(){
   return h;
 }
 
-function summary(p,d){
+function summary(p,d){if(isMe()){const L=[`${d.title||"Workout"}, ${nice(d.date)}`];d.items.forEach(i=>{const a=i.sets.map(x=>fmt("lift",x)).filter(Boolean);if(i.n&&a.length)L.push(`${i.n}: ${a.join(", ")}`)});if(d.feel)L.push(`Felt: ${d.feel}`);if(d.notes)L.push(`Notes: ${d.notes}`);return L.join("\n")}
   const L=[`${p.title}, ${nice(d.date)}`];if(d.wu&&d.wu.trim())L.push(`Warmup: ${d.wu.trim().split("\n").map(x=>x.trim()).filter(Boolean).join(", ")}`);
   for(const it of p.items){const a=(d.sets?.[it.id]||[]).slice(0,it.sets).map(x=>fmt(it.type,x)).filter(Boolean);if(a.length)L.push(`${it.n}: ${a.join(", ")}`)}
   if(d.feel)L.push(`Felt: ${d.feel}`);if(d.notes)L.push(`Notes: ${d.notes}`);
@@ -380,11 +404,16 @@ function render(){
   if(!plans)return;
   $("main").innerHTML=S.mode==="log"?renderLog():S.mode==="hist"?renderHist():renderEdit();
 }
+document.addEventListener("change",e=>{if(e.target.classList?.contains("exn")){pend=true}});
 addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.("main input,main textarea,main select"))render()},60));
 
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;ed=null;pend=false;document.activeElement?.blur?.();render();scrollTo(0,0)});
 $("main").addEventListener("input",e=>{
   const t=e.target;
+  if(S.mode==="log"&&isMe()){const d=draft();
+    if(t.dataset.mi!==undefined){const it=d.items[+t.dataset.mi];if(t.dataset.mk==="n")it.n=t.value;else{const x=it.sets[+t.dataset.ms];x[t.dataset.mf]=t.value}}
+    else if(t.id==="me-title")d.title=t.value;else if(t.id==="notes")d.notes=t.value;else if(t.id==="date"){if(t.value){S.date=t.value;t.blur();pend=false;render()}return}
+    keep();return}
   if(S.mode==="log"){const d=draft();
     if(t.dataset.i){const a=(d.sets[t.dataset.i]=d.sets[t.dataset.i]||[]);const s=+t.dataset.s;a[s]=a[s]||{};a[s][t.dataset.f]=t.value}
     else if(t.id==="notes")d.notes=t.value;else if(t.id==="wu")d.wu=t.value;else if(t.id==="date"){if(t.value){S.date=t.value;t.blur();pend=false;render()}return}
@@ -396,6 +425,10 @@ $("main").addEventListener("input",e=>{
 });
 $("main").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
+  if(b.id==="addex"){const d=draft();d.items.push({id:"x"+Date.now().toString(36),n:"",sets:[{w:"",r:""},{w:"",r:""},{w:"",r:""}]});keep();render();$("me-n-"+(d.items.length-1))?.focus();return}
+  if(b.dataset.delex!==undefined){if(b.dataset.sure){const d=draft();d.items.splice(+b.dataset.delex,1);keep();render()}else{b.dataset.sure=1;b.textContent="Tap again";setTimeout(()=>{if(b.isConnected){b.textContent="✕";delete b.dataset.sure}},2500)}return}
+  if(b.dataset.addset!==undefined){const d=draft(),it=d.items[+b.dataset.addset],last=it.sets[it.sets.length-1]||{};it.sets.push({w:last.w||"",r:""});keep();render();return}
+  if(b.dataset.mtick!==undefined){const d=draft(),x=d.items[+b.dataset.mtick].sets[+b.dataset.ms];x.c=!x.c;keep();b.setAttribute("aria-pressed",x.c);b.closest(".row").classList.toggle("on",x.c);renderProg();return}
   if(b.dataset.me){S.meDay=S.meDay||{};S.meDay[S.date]=b.dataset.me;ed=null;render();return}
   if(b.dataset.step){const[y,m,d]=S.date.split("-").map(Number);S.date=localDate(new Date(y,m-1,d+ +b.dataset.step));render();return}
   if(b.dataset.cal){S.date=b.dataset.cal;S.mode="log";ed=null;render();scrollTo(0,0);return}
@@ -420,6 +453,12 @@ $("main").addEventListener("click",async e=>{
 });
 
 async function saveLog(b){
+  if(isMe()){const d=draft();d.items=d.items.filter(i=>String(i.n).trim()||i.sets.some(x=>x.w||x.r));
+    if(!d.items.some(i=>i.sets.some(x=>x.w||x.r))&&!d.notes){toast("Add at least one set before saving");return}
+    const rec={day:"me",title:d.title||"Workout",date:S.date,items:d.items,feel:d.feel||"",notes:d.notes||"",text:summary(null,d),at:Date.now()};
+    b.disabled=true;b.textContent="Saving…";
+    const q=queue().filter(l=>!(l.date===rec.date&&l.day===rec.day));q.push(rec);ls.set("mw-queue",q);
+    const ok=await flush();toast(ok?"Workout saved and synced":"Saved on this phone. It'll sync when you're online.");delete S.draft[dkey()];keep();dbErr="";render();return}
   const p=plan(),d=draft();
   const any=Object.values(d.sets||{}).some(a=>(a||[]).some(x=>x&&Object.values(x).some(Boolean)));
   if(!any&&!d.notes&&!(d.wu||"").trim()){toast("Fill in at least one set before saving");return}
