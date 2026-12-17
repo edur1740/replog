@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mason's progress</title>
+<style>
+:root{--bg:#f3f3f1;--card:#fff;--ink:#17181a;--mute:#6b6e75;--line:#e4e4e0;--up:#11875d;--acc:#2a45d8}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e2023;--ink:#f1f1ef;--mute:#9a9ea6;--line:#2e3135;--up:#3fcf95;--acc:#7f94ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:start center;min-height:100vh;padding:24px 14px}
+.c{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px}
+h1{font-size:20px;margin:0}
+.sub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.r{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.r .ft{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.r b{color:var(--up);font-variant-numeric:tabular-nums}
+.none{color:var(--mute);padding:10px 0;border-top:1px solid var(--line)}
+form{display:grid;gap:8px}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:10px;background:var(--acc);color:#fff}
+.err{color:#c43c3c;font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<main class="c" id="c"><h1>Mason's progress</h1><p class="sub">Loading…</p></main>
+<script>
+const SB="https://kmcfprhaooklpinrkyhk.supabase.co",KEY="sb_publishable_H2zP2ONfwY52utwBIp9Yog_DG2RYoRj";
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const nice=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+let code=get("mw-code");
+
+function improving(plans,logs){
+  const ex={};
+  const add=(n,date,sets,type)=>{n=String(n||"").trim();if(!n)return;
+    const ok=sets.map(x=>({w:parseFloat(x.w),r:parseFloat(x.r),s:parseFloat(x.s)})).filter(x=>x.w||x.r||x.s);if(!ok.length)return;
+    if(type==="lift"&&!ok.some(x=>x.w))type="reps";
+    const k=n.toLowerCase().replace(/\s+/g," ")+"|"+type,e=ex[k]=ex[k]||{n,type,days:[]};
+    const v=type==="time"?Math.max(...ok.map(x=>x.s||0)):type==="reps"?Math.max(...ok.map(x=>x.r||0)):Math.max(...ok.map(x=>x.w||0));
+    e.days.push({date,v})};
+  logs.filter(l=>l.day!=="me"&&!/^e\d$/.test(l.day||"")).forEach(l=>{
+    const p=plans[l.day];
+    if(l.sets&&p){p.items.forEach(i=>{if(["lift","reps","time"].includes(i.type)&&l.sets[i.id])add(i.n,l.date,l.sets[i.id],i.type)});return}
+    String(l.text||"").split("\n").slice(1).forEach(line=>{const m=line.match(/^([^:]+):\s*(.+)$/);if(!m||/^(Felt|Notes|Warm|Cool|Steady)/i.test(m[1]))return;
+      const parts=m[2].split(",").map(x=>x.trim());
+      if(parts.every(x=>/×/.test(x)))add(m[1],l.date,parts.map(x=>{const[w,r]=x.split("×");return{w,r}}),"lift");
+      else if(parts.every(x=>/^\d+s$/.test(x)))add(m[1],l.date,parts.map(x=>({s:x})),"time");
+      else if(parts.every(x=>/^\d+( reps)?$/.test(x)))add(m[1],l.date,parts.map(x=>({r:x})),"reps")})});
+  return Object.values(ex).map(e=>{e.days.sort((a,b)=>a.date.localeCompare(b.date));e.first=e.days[0].v;e.now=e.days[e.days.length-1].v;e.up=e.now-e.first;return e})
+    .filter(e=>e.days.length>1&&e.up>0).sort((a,b)=>b.up-a.up);
+}
+const u=e=>e.type==="time"?"s":e.type==="reps"?" reps":" lb",n=x=>+x.toFixed(1);
+
+function lock(msg){
+  $("c").innerHTML=`<h1>Mason's progress</h1><p class="sub">Enter the RepLog passcode to see it.</p><form id="f"><input id="pc" type="password" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode"><button>Show progress</button>${msg?`<p class="err">${esc(msg)}</p>`:""}</form>`;
+  $("f").onsubmit=e=>{e.preventDefault();code=$("pc").value.trim();if(code){put("mw-code",code);load()}};
+}
+async function load(){
+  if(!code)return lock();
+  try{
+    const r=await fetch(`${SB}/rest/v1/rpc/replog_load`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({code})});
+    const d=await r.json();
+    if(!r.ok||!d||!d.role){code=null;localStorage.removeItem("mw-code");return lock("That passcode didn't work. Try again.")}
+    const logs=d.logs||[],ups=improving(d.plans||{},logs),last=logs.filter(l=>l.day!=="me"&&!/^e\d$/.test(l.day||"")).map(l=>l.date).sort().pop();
+    $("c").innerHTML=`<h1>Mason's progress</h1><p class="sub">${last?`Last workout ${esc(nice(last))} · updates on its own`:"No workouts yet"}</p>`+
+      (ups.length?ups.map(e=>`<div class="r"><span>${esc(e.n)}</span><span class="ft">${n(e.first)} → ${n(e.now)}${esc(u(e))}</span><b>+${n(e.up)}</b></div>`).join("")
+      :`<div class="none">Nothing has gone up yet. Do an exercise twice and it shows here.</div>`);
+  }catch(e){if(!$("c").querySelector(".r"))$("c").innerHTML=`<h1>Mason's progress</h1><p class="sub">Couldn't load. Check your internet and reopen this page.</p>`}
+}
+load();setInterval(()=>{if(!document.hidden&&code)load()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&code)load()});
+</script>
+</body>
+</html>

@@ -36,6 +36,7 @@ button{cursor:pointer}
 .brand small{color:var(--mute);font-size:13px}
 @media(max-width:420px){.brand small{display:none}}
 .tr{display:flex;align-items:center;gap:8px}
+.ups{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;margin:0 0 12px}.ups b{font-size:13px;color:var(--mute);font-weight:600}.ups span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px}.ups em{font-style:normal;font-weight:700;color:var(--done)}
 .stt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.st{text-align:center;padding:12px 6px;margin:0}.st b{display:block;font-size:26px;line-height:1.1}.st span{font-size:13px;color:var(--mute)}
 .upr{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.upr:first-of-type{border-top:0}.upr b{color:var(--done)}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}.ph h3{margin:0}
@@ -175,7 +176,6 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
   <button data-m="log" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</button>
   <button data-m="hist" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
-  <button data-m="stats" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M15 7h3v3"/></svg>Progress</button>
   <button data-m="edit" aria-pressed="false" id="edtab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit plan</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -411,6 +411,8 @@ function setTxt(e,x){return e.type==="time"?`${x.s}s`:e.type==="reps"?`${x.r}`:x
 function spark(e){const v=e.top;if(v.length<2)return"";const W=300,H=64,p=8,mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1;
   const pts=v.map((y,i)=>[p+i*(W-2*p)/(v.length-1),H-p-(y-mn)/sp*(H-2*p)]);
   return `<svg class="spk" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(e.n)}: ${v.join(", ")}${esc(unitOf(e))} over ${v.length} workouts"><polyline points="${pts.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/>`).join("")}</svg>`}
+function ups(){const u=exData().filter(e=>e.change>0).sort((a,b)=>b.change-a.change).slice(0,3);if(!u.length)return"";
+  return `<div class="ups"><b>Improving</b>${u.map(e=>`<span>${esc(e.n)} <em class="num">+${+e.change.toFixed(1)}${esc(unitOf(e))}</em></span>`).join("")}</div>`}
 function renderStats(){
   const L=vis(),ex=exData(),today=localDate(),wk=new Date();wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=localDate(wk);
   const nW=L.length,thisWk=L.filter(l=>(l.date||"")>=ws&&(l.date||"")<=today).length,nSets=ex.reduce((t,e)=>t+e.days.reduce((u,d)=>u+d.sets.length,0),0);
@@ -447,7 +449,7 @@ function render(){
   if(a&&a.closest?.("main")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;renderTop();return}
   pend=false;renderTop();
   if(!plans)return;
-  $("main").innerHTML=S.mode==="log"?renderLog():S.mode==="hist"?renderHist():S.mode==="stats"?renderStats():renderEdit();
+  $("main").innerHTML=S.mode==="log"?renderLog():S.mode==="hist"?renderHist():renderEdit();
 }
 document.addEventListener("change",e=>{if(e.target.classList?.contains("exn")){pend=true}});
 addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.("main input,main textarea,main select"))render()},60));
