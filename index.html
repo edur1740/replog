@@ -412,9 +412,17 @@ function setTxt(e,x){return e.type==="time"?`${x.s}s`:e.type==="reps"?`${x.r}`:x
 function spark(e){const v=e.top;if(v.length<2)return"";const W=300,H=64,p=8,mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1;
   const pts=v.map((y,i)=>[p+i*(W-2*p)/(v.length-1),H-p-(y-mn)/sp*(H-2*p)]);
   return `<svg class="spk" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(e.n)}: ${v.join(", ")}${esc(unitOf(e))} over ${v.length} workouts"><polyline points="${pts.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.5" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/>`).join("")}</svg>`}
-function ups(){const u=exData().filter(e=>e.days.length>1&&e.change>0).sort((a,b)=>b.change-a.change).slice(0,5);
-  const t=isMe()?"Your progress":role==="coach"?"Mason's progress":"Your progress",n=x=>+x.toFixed(1);
-  return `<div class="card pcard"><h3>${t}</h3>${u.length?u.map(e=>`<div class="pr"><span>${esc(e.n)}</span><span class="ft num">${n(e.top[0])} → ${n(e.top[e.top.length-1])}${esc(unitOf(e))}</span><b class="num">+${n(e.change)}</b></div>`).join(""):`<p class="hint" style="margin:6px 0 0">Nothing has gone up yet. Do an exercise twice and it shows here.</p>`}</div>`}
+function gainOf(e){if(e.days.length<2)return null;const asst=/assist/i.test(e.n)&&e.type==="lift";
+  const pk=d=>{if(e.type==="time")return{v:Math.max(...d.sets.map(x=>x.s||0))};if(e.type==="reps")return{v:Math.max(...d.sets.map(x=>x.r||0))};
+    const ws=d.sets.map(x=>x.w||0),v=asst?Math.min(...ws):Math.max(...ws);return{v,r:Math.max(0,...d.sets.filter(x=>(x.w||0)===v).map(x=>x.r||0))}};
+  const a=pk(e.days[0]),b=pk(e.days[e.days.length-1]),n=x=>+x.toFixed(1),u=unitOf(e);
+  const dv=asst?a.v-b.v:b.v-a.v;
+  if(dv>0)return{score:dv,from:`${n(a.v)}`,to:`${n(b.v)}${u}${asst?" assist":""}`,gain:asst?`−${n(dv)} lb`:`+${n(dv)}`};
+  if(dv===0&&e.type==="lift"&&b.r>a.r)return{score:(b.r-a.r)/100,from:`${n(a.v)} × ${a.r}`,to:`${n(b.v)} × ${b.r}`,gain:`+${b.r-a.r} reps`};
+  return null}
+function ups(){const u=exData().map(e=>({e,g:gainOf(e)})).filter(x=>x.g).sort((a,b)=>b.g.score-a.g.score).slice(0,6);
+  const t=isMe()?"Your progress":role==="coach"?"Mason's progress":"Your progress";
+  return `<div class="card pcard"><h3>${t}</h3>${u.length?u.map(({e,g})=>`<div class="pr"><span>${esc(e.n)}</span><span class="ft num">${esc(g.from)} → ${esc(g.to)}</span><b class="num">${esc(g.gain)}</b></div>`).join(""):`<p class="hint" style="margin:6px 0 0">Nothing has gone up yet. Do an exercise twice and it shows here.</p>`}</div>`}
 function renderStats(){
   const L=vis(),ex=exData(),today=localDate(),wk=new Date();wk.setDate(wk.getDate()-((wk.getDay()+6)%7));const ws=localDate(wk);
   const nW=L.length,thisWk=L.filter(l=>(l.date||"")>=ws&&(l.date||"")<=today).length,nSets=ex.reduce((t,e)=>t+e.days.reduce((u,d)=>u+d.sets.length,0),0);
