@@ -365,7 +365,7 @@ function renderLog(){
   let sec="";
   for(const it of p.items){
     if(it.sec&&it.sec!==sec){sec=it.sec;h+=`<div class="sec">${esc(sec)}</div>`}
-    h+=`<div class="card ex"><h3>${esc(it.n)}</h3><div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.sets>1&&it.type!=="step"?it.sets+" × ":"")}${esc(it.t)}</b></span>`:""}</div>${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${["lift","reps","time"].includes(it.type)?restCtl(it.n):""}<div class="grid">${rows(it,d)}</div></div>`;
+    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(it.sets||1)+" set"+((it.sets||1)>1?"s":""),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${["lift","reps","time"].includes(it.type)?restCtl(it.n):""}<div class="grid">${rows(it,d)}</div></div>`;
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
