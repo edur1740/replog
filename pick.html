@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pick your exercises · RepLog</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f3f4f1;--card:#fff;--ink:#1b1f24;--mute:#69707a;--line:#e2e4e0;--field:#f6f7f5;--acc:#2347c6;--done:#0e8366;--doneBg:#e3f4ee;--warn:#b42318}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111417;--card:#1a1e23;--ink:#eceff2;--mute:#959ca6;--line:#2a3037;--field:#14181c;--acc:#6d8cff;--done:#38c9a0;--doneBg:#163129;--warn:#ff7b6e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 120px}
+header{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+header img{width:36px;height:36px;border-radius:9px}
+header b{font-size:20px}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 16px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 6px;margin-bottom:14px}
+.day h2{font-size:19px;margin:0 0 2px}
+.day .sub{color:var(--mute);font-size:14px;margin:0 0 6px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0}
+legend{font-weight:650;font-size:15px;padding:0;margin-bottom:8px;float:left;width:100%}
+.opts{clear:both;display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field);cursor:pointer}
+.opt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--acc);flex:none}
+.opt span{display:block;font-weight:600}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.opt:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.cur{font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px}
+label.t{display:block;font-weight:650;font-size:15px;margin:10px 0 6px}
+textarea,input[type=password]{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.bar .in{max-width:640px;margin:0 auto}
+.note{background:var(--doneBg);color:var(--done);border-radius:12px;padding:10px 12px;font-weight:600;margin:0 0 14px}
+.err{color:var(--warn);font-weight:600}
+.coach{background:var(--card);border:1px solid var(--line);border-left:4px solid #d97706;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.coach h2{font-size:17px;margin:0 0 6px}
+.coach ul{margin:6px 0 10px;padding-left:20px}
+.coach .q{white-space:pre-wrap;color:var(--mute);margin:4px 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"><header><img src="icon-192.png" alt=""><b>RepLog</b></header><p>Loading…</p></main>
+<script>
+const SB="https://kmcfprhaooklpinrkyhk.supabase.co",KEY="sb_publishable_H2zP2ONfwY52utwBIp9Yog_DG2RYoRj";
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m="";try{m=JSON.parse(t).message||""}catch(e){}const e=new Error(m||"HTTP "+r.status);e.status=r.status;throw e}return t?JSON.parse(t):null}
+const DAYS=[["mon","Monday"],["tue","Tuesday"],["wed","Wednesday"],["thu","Thursday"],["fri","Friday"]];
+let code=ls.get("mw-code",""),role="",plans={},picks=null,msg="";
+const head=`<header><img src="icon-192.png" alt=""><b>RepLog</b></header>`;
+
+function lock(err){
+  $("app").innerHTML=head+`<h1>Pick your exercises</h1><p class="lede">Enter your RepLog passcode to start.</p>
+  <form id="lf"><input type="password" id="pc" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode"><p></p><button class="btn">Continue</button>${err?`<p class="err">${esc(err)}</p>`:""}</form>`;
+  $("lf").onsubmit=e=>{e.preventDefault();code=$("pc").value.trim();if(code){ls.set("mw-code",code);load()}};
+}
+async function load(){
+  if(!code)return lock();
+  try{const d=await rpc("replog_load",{code});role=d.role;plans=d.plans||{};picks=await rpc("replog_get_picks",{code});render()}
+  catch(e){if(e.status){code="";localStorage.removeItem("mw-code");lock("That passcode didn't work. Try again.")}else $("app").innerHTML=head+`<p class="err">Couldn't load. Check your internet and reload this page.</p>`}
+}
+function choiceRows(day,it){
+  const opts=[{n:it.n,t:it.t,w:it.w},...(it.alts||[])],cur=picks?.days?.[day]?.[it.id]??-1;
+  return `<fieldset><legend>${esc(it.n)}</legend><div class="opts">${opts.map((o,k)=>`<label class="opt"><input type="radio" name="${day}-${esc(it.id)}" value="${k-1}" ${cur===k-1?"checked":""}><div><span>${esc(o.n)}${k===0?`<em class="cur">now</em>`:""}</span><small>${esc([o.t,o.w].filter(Boolean).join(" · "))}</small></div></label>`).join("")}</div></fieldset>`;
+}
+function coachView(){
+  if(!picks)return `<div class="coach"><h2>Mason's answers</h2><p class="q">He hasn't sent his picks yet. Send him this page's link.</p></div>`;
+  const ch=[];for(const[day,name]of DAYS){const p=plans[day];if(!p)continue;for(const it of p.items){const k=picks.days?.[day]?.[it.id];if(k>=0&&it.alts?.[k])ch.push(`${name}: ${esc(it.n)} → <b>${esc(it.alts[k].n)}</b>`)}}
+  const notes=DAYS.map(([d,n])=>picks.add?.[d]?`<b>${n}:</b> ${esc(picks.add[d])}`:"").filter(Boolean);
+  return `<div class="coach"><h2>Mason's answers</h2><p class="q">Sent ${esc(new Date(picks.at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</p>
+  ${ch.length?`<p><b>Swaps he wants</b></p><ul>${ch.map(x=>`<li>${x}</li>`).join("")}</ul><button class="btn" id="apply" type="button">Make his picks the new plan</button>`:`<p class="q">He kept every exercise the same.</p>`}
+  ${notes.length?`<p><b>Things he wants to add</b></p><ul>${notes.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+  ${picks.dislike?`<p><b>Doesn't like</b></p><p class="q">${esc(picks.dislike)}</p>`:""}
+  ${picks.goal?`<p><b>Wants to get better at</b></p><p class="q">${esc(picks.goal)}</p>`:""}</div>`;
+}
+function render(){
+  let h=head+`<h1>Pick your exercises</h1><p class="lede">${role==="coach"?"This is what Mason sees. His answers are right below.":"For each exercise, keep it or pick a different one. Then tell Evan anything else you want to do. Your picks go to Evan, and he'll update your plan."}</p>`;
+  if(msg)h+=`<p class="note" role="status">${esc(msg)}</p>`;
+  if(role==="coach")h+=coachView();
+  h+=`<form id="pf">`;
+  for(const[day,name]of DAYS){const p=plans[day];if(!p)continue;
+    h+=`<section class="day"><h2>${name}</h2><p class="sub">${esc(p.title||"")}</p>${p.items.filter(it=>it.alts?.length).map(it=>choiceRows(day,it)).join("")}
+    <fieldset><label class="t" for="add-${day}">Anything else you want to do on ${name}?</label><textarea id="add-${day}" name="add-${day}" placeholder="An exercise you saw, something you want more of…">${esc(picks?.add?.[day]||"")}</textarea></fieldset></section>`}
+  h+=`<section class="day"><h2>About you</h2><fieldset><label class="t" for="dislike">Any exercises you don't like?</label><textarea id="dislike" placeholder="And why, if you know">${esc(picks?.dislike||"")}</textarea>
+  <label class="t" for="goal">What do you want to get better at?</label><textarea id="goal" placeholder="Bigger arms, more push-ups, run faster…">${esc(picks?.goal||"")}</textarea></fieldset></section></form>`;
+  h+=`<div class="bar"><div class="in"><button class="btn" id="send" type="button">${role==="coach"?"Save changes":picks?"Update my picks":"Send my picks"}</button></div></div>`;
+  $("app").innerHTML=h;
+  $("send").onclick=send;if($("apply"))$("apply").onclick=apply;
+}
+async function send(){
+  const b=$("send"),out={days:{},add:{},dislike:$("dislike").value.trim(),goal:$("goal").value.trim(),at:Date.now(),by:role};
+  for(const[day]of DAYS){const p=plans[day];if(!p)continue;out.days[day]={};
+    for(const it of p.items){const r=document.querySelector(`input[name="${day}-${CSS.escape(it.id)}"]:checked`);if(r&&+r.value>=0)out.days[day][it.id]=+r.value}
+    const a=$("add-"+day);if(a&&a.value.trim())out.add[day]=a.value.trim()}
+  b.disabled=true;b.textContent="Sending…";
+  try{await rpc("replog_save_picks",{code,picks:out});picks=out;msg=role==="coach"?"Saved.":"Sent! Evan will see your picks.";render();scrollTo(0,0)}
+  catch(e){b.disabled=false;b.textContent="Send my picks";alert(e.status?"Couldn't send: "+e.message:"No connection. Try again when you're online.")}
+}
+async function apply(){
+  const b=$("apply");b.disabled=true;b.textContent="Updating plan…";let n=0;
+  try{for(const[day]of DAYS){const p=plans[day];if(!p)continue;let changed=false;
+      for(const it of p.items){const k=picks.days?.[day]?.[it.id];if(!(k>=0&&it.alts?.[k]))continue;
+        const a=it.alts[k],old={n:it.n,t:it.t,w:it.w,tip:it.tip};Object.assign(it,{n:a.n,t:a.t,w:a.w,tip:a.tip});it.alts[k]=old;changed=true;n++}
+      if(changed){p.updatedAt=Date.now();await rpc("replog_save_plan",{code,plan_day:day,plan:p})}}
+    picks.days={};await rpc("replog_save_picks",{code,picks});msg=`Plan updated: ${n} exercise${n===1?"":"s"} swapped. The old ones are still there as swap options.`;render();scrollTo(0,0)}
+  catch(e){b.disabled=false;b.textContent="Make his picks the new plan";alert("Couldn't update the plan: "+e.message)}
+}
+load();
+</script>
+</body>
+</html>
