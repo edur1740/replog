@@ -120,6 +120,7 @@ details.how p{margin:2px 0 4px;font-size:15px;color:var(--mute);max-width:60ch}
 <style>
 .grid{display:grid;gap:6px;margin-top:10px}
 .row{display:grid;grid-template-columns:28px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 46px;gap:6px;align-items:center}
+.row.c4{grid-template-columns:22px minmax(0,.7fr) repeat(3,minmax(0,1fr)) 46px}.row.c4.hd span{font-size:11px;text-align:center}
 .row.c3{grid-template-columns:28px minmax(0,1.1fr) minmax(0,2fr) 46px}
 .row.hd{font-size:12px;color:var(--mute);font-weight:600}
 .row .n{text-align:center;font-weight:700;color:var(--mute)}
@@ -307,6 +308,7 @@ function lastFor(id){
   return rows[0]?.sets[id]||null;
 }
 function fmt(type,x){if(!x)return"";
+  if(type==="circuit"){const v=[x.c0,x.c1,x.c2].filter(Boolean);return v.length?v.join(" / "):""}
   if(type==="lift")return x.w||x.r?`${x.w||"–"} × ${x.r||"–"}`:"";
   if(type==="reps")return x.r?`${x.r} reps`:"";
   if(type==="time")return x.s?`${x.s}s`:"";
@@ -330,11 +332,11 @@ function renderTop(){
 
 const WU0="2026-12-19",wuOn=()=>!isMe()&&!!plan()?.warmupSet,wuPast=()=>wuOn()&&S.date<WU0,nSets=it=>(it.sets||1)-(wuPast()&&it.wu!==false?1:0),hasWu=it=>wuOn()&&!wuPast()&&it.wu!==false&&(it.sets||1)>1;
 function rows(it,d){
-  const cols=COLS[it.type]||COLS.lift,prev=lastFor(it.id),c3=cols.length===1;
-  let h=`<div class="row hd ${c3?"c3":""}"><span class="n">Set</span><span>Last time</span>${cols.map(c=>`<span style="text-align:center">${c[1]}</span>`).join("")}<span></span></div>`;
+  const cols=it.type==="circuit"?(it.cols||[]).map((l,i)=>["c"+i,l,"numeric"]):(COLS[it.type]||COLS.lift),prev=lastFor(it.id),c3=cols.length===1,c4=cols.length===3;
+  let h=`<div class="row hd ${c3?"c3":""} ${c4?"c4":""}"><span class="n">Set</span><span>Last time</span>${cols.map(c=>`<span style="text-align:center">${c[1]}</span>`).join("")}<span></span></div>`;
   for(let i=0;i<nSets(it);i++){
     const x=d.sets?.[it.id]?.[i]||{},on=!!x.c;
-    h+=`<div class="row ${c3?"c3":""} ${on?"on":""}">${hasWu(it)&&i===0?`<span class="n wl" style="grid-column:span 2;text-align:left">Warmup <small>light, learn the move</small></span>`:`<span class="n num">${hasWu(it)?i:i+1}</span><span class="prev num">${esc(fmt(it.type,prev?.[i]))||"–"}</span>`}${cols.map(([f,lab,im])=>`<input type="text" class="num" inputmode="${im}" id="s-${it.id}-${i}-${f}" data-i="${it.id}" data-s="${i}" data-f="${f}" value="${esc(x[f]??"")}" placeholder="${esc(f==="w"?(String(it.w).match(/[\d.]+/)?.[0]||""):"")}" aria-label="${esc(it.n)} set ${i+1} ${lab}">`).join("")}<button class="tick" data-tick="${it.id}" data-s="${i}" aria-pressed="${on}" aria-label="Mark ${esc(it.n)} set ${i+1} done">${CHECK}</button></div>`;
+    h+=`<div class="row ${c3?"c3":""} ${c4?"c4":""} ${on?"on":""}">${hasWu(it)&&i===0?`<span class="n wl" style="grid-column:span 2;text-align:left">Warmup <small>light, learn the move</small></span>`:`<span class="n num">${hasWu(it)?i:i+1}</span><span class="prev num">${esc(fmt(it.type,prev?.[i]))||"–"}</span>`}${cols.map(([f,lab,im])=>`<input type="text" class="num" inputmode="${im}" id="s-${it.id}-${i}-${f}" data-i="${it.id}" data-s="${i}" data-f="${f}" value="${esc(x[f]??"")}" placeholder="${esc(f==="w"?(String(it.w).match(/[\d.]+/)?.[0]||""):"")}" aria-label="${esc(it.n)} set ${i+1} ${lab}">`).join("")}<button class="tick" data-tick="${it.id}" data-s="${i}" aria-pressed="${on}" aria-label="Mark ${esc(it.n)} set ${i+1} done">${CHECK}</button></div>`;
   }
   return h;
 }
@@ -376,7 +378,7 @@ function renderLog(){
   let sec="";
   for(const it of p.items){
     if(it.sec&&it.sec!==sec){sec=it.sec;h+=`<div class="sec">${esc(sec)}</div>`}
-    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} set${it.sets-1>1?"s":""}`:`${nSets(it)} set${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu!==false?"checked":""}> Warmup set</label>`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div></div>`;
+    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} ${it.type==="circuit"?"round":"set"}${it.sets-1>1?"s":""}`:`${nSets(it)} ${it.type==="circuit"?"round":"set"}${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu!==false?"checked":""}> Warmup set</label>`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div></div>`;
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
