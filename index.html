@@ -48,6 +48,7 @@ button{cursor:pointer}
 .coachn p{margin:6px 0;font-size:14px;line-height:1.45}
 .wl{font-weight:700;font-size:14px!important;color:#b45309!important;line-height:1.15}.wl small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
 .wuchk{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px;font-weight:600;color:#b45309;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;background:var(--field)}.wuchk input{width:18px;height:18px;accent-color:#d97706}
+.acts.xs{display:flex;gap:8px;margin-top:6px}.acts.xs .btn{flex:1}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;width:min(616px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden}
 .rest[hidden]{display:none}.rest.done{background:var(--done);color:#fff}
 .rl{min-width:0}.rl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;font-size:12px;opacity:.75;font-weight:600}.rl b{font-size:30px;line-height:1}
@@ -315,7 +316,7 @@ function fmt(type,x){if(!x)return"";
   if(type==="cardio")return x.t||x.d?[x.t,x.d&&x.d+" m"].filter(Boolean).join(", "):"";
   return x.x||(x.c?"Done":"")}
 
-function counts(){if(isMe()){const d=draft();let t=0,c=0;d.items.forEach(i=>i.sets.forEach(x=>{t++;if(x.c)c++}));return[c,t]}const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<nSets(it);i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
+function counts(){if(isMe()){const d=draft();let t=0,c=0;d.items.forEach(i=>i.sets.forEach(x=>{t++;if(x.c)c++}));return[c,t]}const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<tot(it,d);i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
 function renderProg(){
   const show=!!(S.mode==="log"&&(isMe()?draft().items.length:plan()));$("prog").hidden=!show;if(!show)return;
   const[c,t]=counts();$("fill").style.width=(t?c/t*100:0)+"%";$("progt").textContent=`${c} of ${t} sets done`;
@@ -331,10 +332,11 @@ function renderTop(){
 }
 
 const WU0="2026-12-19",wuOn=()=>!isMe()&&!!plan()?.warmupSet,wuPast=()=>wuOn()&&S.date<WU0,nSets=it=>(it.sets||1)-(wuPast()&&it.wu!==false?1:0),hasWu=it=>wuOn()&&!wuPast()&&it.wu!==false&&(it.sets||1)>1;
+const xtra=(it,d)=>Math.max(+(d?.extra?.[it.id]||0),((d?.sets?.[it.id]||[]).length)-nSets(it),0),tot=(it,d)=>nSets(it)+xtra(it,d);
 function rows(it,d){
   const cols=it.type==="circuit"?(it.cols||[]).map((l,i)=>["c"+i,l,"numeric"]):(COLS[it.type]||COLS.lift),prev=lastFor(it.id),c3=cols.length===1,c4=cols.length===3;
   let h=`<div class="row hd ${c3?"c3":""} ${c4?"c4":""}"><span class="n">Set</span><span>Last time</span>${cols.map(c=>`<span style="text-align:center">${c[1]}</span>`).join("")}<span></span></div>`;
-  for(let i=0;i<nSets(it);i++){
+  for(let i=0;i<tot(it,d);i++){
     const x=d.sets?.[it.id]?.[i]||{},on=!!x.c;
     h+=`<div class="row ${c3?"c3":""} ${c4?"c4":""} ${on?"on":""}">${hasWu(it)&&i===0?`<span class="n wl" style="grid-column:span 2;text-align:left">Warmup <small>light, learn the move</small></span>`:`<span class="n num">${hasWu(it)?i:i+1}</span><span class="prev num">${esc(fmt(it.type,prev?.[i]))||"–"}</span>`}${cols.map(([f,lab,im])=>`<input type="text" class="num" inputmode="${im}" id="s-${it.id}-${i}-${f}" data-i="${it.id}" data-s="${i}" data-f="${f}" value="${esc(x[f]??"")}" placeholder="${esc(f==="w"?(String(it.w).match(/[\d.]+/)?.[0]||""):"")}" aria-label="${esc(it.n)} set ${i+1} ${lab}">`).join("")}<button class="tick" data-tick="${it.id}" data-s="${i}" aria-pressed="${on}" aria-label="Mark ${esc(it.n)} set ${i+1} done">${CHECK}</button></div>`;
   }
@@ -378,7 +380,7 @@ function renderLog(){
   let sec="";
   for(const it of p.items){
     if(it.sec&&it.sec!==sec){sec=it.sec;h+=`<div class="sec">${esc(sec)}</div>`}
-    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} ${it.type==="circuit"?"round":"set"}${it.sets-1>1?"s":""}`:`${nSets(it)} ${it.type==="circuit"?"round":"set"}${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu!==false?"checked":""}> Warmup set</label>`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div></div>`;
+    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} ${it.type==="circuit"?"round":"set"}${it.sets-1>1?"s":""}`:`${nSets(it)} ${it.type==="circuit"?"round":"set"}${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu!==false?"checked":""}> Warmup set</label>`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div><div class="acts xs"><button class="btn ghost addset" data-xadd="${esc(it.id)}">Add ${it.type==="circuit"?"round":"set"}</button>${+(d.extra?.[it.id]||0)>0?`<button class="btn ghost addset" data-xdel="${esc(it.id)}">Remove last</button>`:""}</div></div>`;
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
@@ -388,7 +390,7 @@ function renderLog(){
 
 function summary(p,d){if(isMe()){const L=[`${d.title||"Workout"}, ${nice(d.date)}`];d.items.forEach(i=>{const a=i.sets.map(x=>fmt("lift",x)).filter(Boolean);if(i.n&&a.length)L.push(`${i.n}: ${a.join(", ")}`)});if(d.feel)L.push(`Felt: ${d.feel}`);if(d.notes)L.push(`Notes: ${d.notes}`);return L.join("\n")}
   const L=[`${p.title}, ${nice(d.date)}`];if(d.wu&&d.wu.trim())L.push(`Warmup: ${d.wu.trim().split("\n").map(x=>x.trim()).filter(Boolean).join(", ")}`);
-  for(const it of p.items){const a=(d.sets?.[it.id]||[]).slice(0,it.sets).map(x=>fmt(it.type,x)).filter(Boolean);if(a.length)L.push(`${it.n}: ${a.join(", ")}`)}
+  for(const it of p.items){const a=(d.sets?.[it.id]||[]).slice(0,tot(it,d)).map(x=>fmt(it.type,x)).filter(Boolean);if(a.length)L.push(`${it.n}: ${a.join(", ")}`)}
   if(d.feel)L.push(`Felt: ${d.feel}`);if(d.notes)L.push(`Notes: ${d.notes}`);
   return L.join("\n");
 }
@@ -541,6 +543,10 @@ $("main").addEventListener("click",async e=>{
   if(b.dataset.step){const[y,m,d]=S.date.split("-").map(Number);S.date=localDate(new Date(y,m-1,d+ +b.dataset.step));render();return}
   if(b.dataset.cal){S.date=b.dataset.cal;S.mode="log";ed=null;render();scrollTo(0,0);return}
   if(b.dataset.mo){const c=S.cal;let m=c.m+ +b.dataset.mo,y=c.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};render();return}
+  if(b.dataset.xadd||b.dataset.xdel){const d=draft(),id=b.dataset.xadd||b.dataset.xdel,it=plan()?.items.find(x=>x.id===id);if(!it)return;d.extra=d.extra||{};
+    if(b.dataset.xadd){d.extra[id]=xtra(it,d)+1;const a=d.sets[id]=d.sets[id]||[],last=a[tot(it,d)-2]||{};if(last.w){a[tot(it,d)-1]={w:last.w}}}
+    else{const n=tot(it,d)-1;d.extra[id]=Math.max(0,xtra(it,d)-1);if(d.sets?.[id])d.sets[id].length=Math.min(d.sets[id].length,n)}
+    keep();render();return}
   if(b.dataset.wtick){const d=draft();d.wset=d.wset||{};d.wset[b.dataset.wtick]=!d.wset[b.dataset.wtick];keep();b.setAttribute("aria-pressed",d.wset[b.dataset.wtick]);b.closest(".row").classList.toggle("on",d.wset[b.dataset.wtick]);return}
   if(b.dataset.tick){const d=draft();const a=(d.sets[b.dataset.tick]=d.sets[b.dataset.tick]||[]);const s=+b.dataset.s;a[s]=a[s]||{};a[s].c=!a[s].c;
     const it=plan().items.find(x=>x.id===b.dataset.tick);
