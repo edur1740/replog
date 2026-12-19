@@ -50,6 +50,7 @@ button{cursor:pointer}
 .wuchk{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px;font-weight:600;color:#b45309;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;background:var(--field)}.wuchk input{width:18px;height:18px;accent-color:#d97706}
 .acts.xs{display:flex;gap:8px;margin-top:6px}.acts.xs .btn{flex:1}
 .swap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}.swap span{font-size:12px;color:var(--mute);font-weight:600}.swap button{min-height:34px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font-size:13px;padding:0 11px}.swap button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.formf{display:block;width:calc(100% + 28px);margin:-8px -14px 0;border:0;height:calc(100dvh - 150px - env(safe-area-inset-bottom));background:var(--bg)}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;width:min(616px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden}
 .rest[hidden]{display:none}.rest.done{background:var(--done);color:#fff}
 .rl{min-width:0}.rl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;font-size:12px;opacity:.75;font-weight:600}.rl b{font-size:30px;line-height:1}
@@ -197,6 +198,7 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
   <button data-m="log" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</button>
   <button data-m="hist" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-m="form" aria-pressed="false" id="formtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3"/></svg>Form</button>
   <button data-m="edit" aria-pressed="false" id="edtab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit plan</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -506,7 +508,8 @@ function render(){
   if(a&&a.closest?.("main")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;renderTop();return}
   pend=false;renderTop();
   if(!plans)return;
-  $("main").innerHTML=S.mode==="log"?ups()+renderLog():S.mode==="hist"?renderHist():renderEdit();
+  if(S.mode==="form"&&isMe())S.mode="log";$("formtab").hidden=isMe();
+  $("main").innerHTML=S.mode==="log"?ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:renderEdit();
 }
 async function toggleWu(id,on){const k=dk(),p=plans&&plans[k];if(!p)return;const it=p.items.find(x=>x.id===id);if(!it)return;const was=it.wu===true;if(was===on)return;
   const bak=JSON.stringify(p);it.wu=on;it.sets=Math.max(1,(it.sets||1)+(on?1:-1));p.updatedAt=Date.now();render();

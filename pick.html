@@ -11,6 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:16px 14px 120px}
+.inapp main{padding-top:8px}
 header{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
 header img{width:36px;height:36px;border-radius:9px}
 header b{font-size:20px}
@@ -53,7 +54,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m="";try{m=JSON.parse(t).message||""}catch(e){}const e=new Error(m||"HTTP "+r.status);e.status=r.status;throw e}return t?JSON.parse(t):null}
 const DAYS=[["mon","Monday"],["tue","Tuesday"],["wed","Wednesday"],["thu","Thursday"],["fri","Friday"]];
 let code=ls.get("mw-code",""),role="",plans={},picks=null,msg="";
-const head=`<header><img src="icon-192.png" alt=""><b>RepLog</b></header>`;
+const inApp=window.top!==window.self;const head=inApp?"":`<header><img src="icon-192.png" alt=""><b>RepLog</b></header>`;
 
 function lock(err){
   $("app").innerHTML=head+`<h1>Pick your exercises</h1><p class="lede">Enter your RepLog passcode to start.</p>
@@ -111,6 +112,7 @@ async function apply(){
     picks.days={};await rpc("replog_save_picks",{code,picks});msg=`Plan updated: ${n} exercise${n===1?"":"s"} swapped. The old ones are still there as swap options.`;render();scrollTo(0,0)}
   catch(e){b.disabled=false;b.textContent="Make his picks the new plan";alert("Couldn't update the plan: "+e.message)}
 }
+if(inApp)document.body.classList.add("inapp");
 load();
 </script>
 </body>
