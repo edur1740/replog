@@ -47,6 +47,7 @@ button{cursor:pointer}
 .coachn{margin:8px 0 4px;border:1px solid var(--line);border-left:4px solid #d97706;border-radius:10px;padding:6px 10px;background:var(--field)}.coachn summary{font-weight:700;font-size:14px;color:#b45309;cursor:pointer}.cplan{margin:6px 0;font-size:14px}.cplan ol{margin:4px 0 0;padding-left:20px}.cplan li{margin:3px 0}
 .coachn p{margin:6px 0;font-size:14px;line-height:1.45}
 .wl{font-weight:700;font-size:14px!important;color:#b45309!important;line-height:1.15}.wl small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+.wuchk{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;font-size:14px;font-weight:600;color:#b45309;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;background:var(--field)}.wuchk input{width:18px;height:18px;accent-color:#d97706}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;width:min(616px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden}
 .rest[hidden]{display:none}.rest.done{background:var(--done);color:#fff}
 .rl{min-width:0}.rl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;font-size:12px;opacity:.75;font-weight:600}.rl b{font-size:30px;line-height:1}
@@ -327,7 +328,7 @@ function renderTop(){
   renderProg();
 }
 
-const WU0="2026-12-19",wuOn=()=>!isMe()&&!!plan()?.warmupSet,wuPast=()=>wuOn()&&S.date<WU0,nSets=it=>(it.sets||1)-(wuPast()?1:0),hasWu=it=>wuOn()&&!wuPast()&&(it.sets||1)>1;
+const WU0="2026-12-19",wuOn=()=>!isMe()&&!!plan()?.warmupSet,wuPast=()=>wuOn()&&S.date<WU0,nSets=it=>(it.sets||1)-(wuPast()&&it.wu!==false?1:0),hasWu=it=>wuOn()&&!wuPast()&&it.wu!==false&&(it.sets||1)>1;
 function rows(it,d){
   const cols=COLS[it.type]||COLS.lift,prev=lastFor(it.id),c3=cols.length===1;
   let h=`<div class="row hd ${c3?"c3":""}"><span class="n">Set</span><span>Last time</span>${cols.map(c=>`<span style="text-align:center">${c[1]}</span>`).join("")}<span></span></div>`;
@@ -375,7 +376,7 @@ function renderLog(){
   let sec="";
   for(const it of p.items){
     if(it.sec&&it.sec!==sec){sec=it.sec;h+=`<div class="sec">${esc(sec)}</div>`}
-    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} set${it.sets-1>1?"s":""}`:`${nSets(it)} set${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${["lift","reps","time"].includes(it.type)?restCtl(it.n):""}<div class="grid">${rows(it,d)}</div></div>`;
+    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} set${it.sets-1>1?"s":""}`:`${nSets(it)} set${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu!==false?"checked":""}> Warmup set</label>`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div></div>`;
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
@@ -501,7 +502,10 @@ function render(){
   if(!plans)return;
   $("main").innerHTML=S.mode==="log"?ups()+renderLog():S.mode==="hist"?renderHist():renderEdit();
 }
-document.addEventListener("change",e=>{if(e.target.classList?.contains("exn")){pend=true}
+async function toggleWu(id,on){const k=dk(),p=plans&&plans[k];if(!p)return;const it=p.items.find(x=>x.id===id);if(!it)return;const was=it.wu!==false;if(was===on)return;
+  const bak=JSON.stringify(p);it.wu=on;it.sets=Math.max(1,(it.sets||1)+(on?1:-1));p.updatedAt=Date.now();render();
+  try{await rpc("replog_save_plan",{code,plan_day:k,plan:p});toast(on?"Warmup set added":"Warmup set removed")}catch(err){plans[k]=JSON.parse(bak);render();toast(!err.status?"No connection. Try again when you're online.":"Couldn't save: "+err.message)}}
+document.addEventListener("change",e=>{if(e.target.dataset?.wutog!==undefined){e.target.blur();toggleWu(e.target.dataset.wutog,e.target.checked);return}if(e.target.classList?.contains("exn")){pend=true}
   if(e.target.dataset?.mg!==undefined){const it=draft().items[+e.target.dataset.mg],m=myMg(),k=mgKey(it.n);if(e.target.value)m[k]=e.target.value;else delete m[k];ls.set("mw-mg",m);render()}});
 addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.("main input,main textarea,main select"))render()},60));
 
@@ -539,7 +543,7 @@ $("main").addEventListener("click",async e=>{
   if(b.dataset.tick){const d=draft();const a=(d.sets[b.dataset.tick]=d.sets[b.dataset.tick]||[]);const s=+b.dataset.s;a[s]=a[s]||{};a[s].c=!a[s].c;
     const it=plan().items.find(x=>x.id===b.dataset.tick);
     if(a[s].c&&it?.type==="lift"&&!a[s].w){const p=String(it.w).match(/[\d.]+/)?.[0];if(p){a[s].w=p;const inp=$(`s-${it.id}-${s}-w`);if(inp)inp.value=p}}
-    keep();b.setAttribute("aria-pressed",a[s].c);b.closest(".row").classList.toggle("on",a[s].c);renderProg();if(a[s].c&&["lift","reps","time"].includes(it?.type))rest.start(it.n);return}
+    keep();b.setAttribute("aria-pressed",a[s].c);b.closest(".row").classList.toggle("on",a[s].c);renderProg();if(a[s].c&&it)rest.start(it.n);return}
   if(b.dataset.w!==undefined){const d=draft();d.warm[b.dataset.w]=!d.warm[b.dataset.w];keep();b.setAttribute("aria-pressed",d.warm[b.dataset.w]);b.closest("li").classList.toggle("on",d.warm[b.dataset.w]);return}
   if(b.dataset.feel){draft().feel=b.dataset.feel;keep();document.querySelectorAll("[data-feel]").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
   if(b.id==="copy"){try{await navigator.clipboard.writeText(summary(plan(),draft()));toast("Results copied. Paste them into a text.")}catch(err){toast("Copying is blocked here. Open the app in a browser tab and try again.")}return}
