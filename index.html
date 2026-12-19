@@ -269,12 +269,12 @@ const wd=()=>new Date().getDay();
 const todayKey=()=>wd()>=1&&wd()<=5?DAYS[wd()-1][0]:"mon";
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ME=["e1","e2","e3","e4","e5"];
-const dayName=k=>/^e\d$/.test(k)?((plans&&plans[k]?.title)||("Day "+k[1])):DAYS.find(d=>d[0]===k)[2];
+const dayName=k=>(k==="sat"||k==="sun")?"Saturday Sunday".split(" ")[k==="sat"?0:1]:/^e\d$/.test(k)?((plans&&plans[k]?.title)||("Day "+k[1])):DAYS.find(d=>d[0]===k)[2];
 let who=ls.get("mw-who","mason");
 const isMe=()=>who==="me"&&role==="coach";
 const mine=l=>l.day==="me"||/^e\d$/.test(l.day||"");
 
-const dayOf=ds=>{const[y,m,d]=String(ds).split("-").map(Number);const w=new Date(y,m-1,d).getDay();return w>=1&&w<=5?DAYS[w-1][0]:null};
+const dayOf=ds=>{const[y,m,d]=String(ds).split("-").map(Number);const w=new Date(y,m-1,d).getDay();if(w===0||w===6){const k=w?"sat":"sun";return plans&&plans[k]&&plans[k].only===ds?k:null}return w>=1&&w<=5?DAYS[w-1][0]:null};
 function nextMe(){const ls2=allLogs().filter(mine).filter(l=>(l.date||"")<S.date).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=ls2[0];const k=last&&(last.plan||last.day);return ME.includes(k)?ME[(ME.indexOf(k)+1)%5]:"e1"}
 function meDay(){S.meDay=S.meDay||{};if(S.meDay[S.date])return S.meDay[S.date];const l=allLogs().find(x=>mine(x)&&x.date===S.date);const k=l&&(l.plan||l.day);return ME.includes(k)?k:nextMe()}
 const dk=()=>isMe()?"me":dayOf(S.date),ek=()=>isMe()?meDay():(dk()||"mon");
@@ -366,7 +366,7 @@ function renderLog(){
   const dateBar=`<div class="dh"><div><h2>${p?esc(p.title):"Rest day"}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`;
   if(!p)return banner()+dateBar+`<div class="empty"><b>${dk()?"No workout planned for this day":"No workout on weekends"}</b>${dk()?(role==="coach"?"Add one from Edit plan.":"Ask your trainer to add one."):"Use the arrows or the calendar to pick a weekday."}</div>`;
   let h=banner()+dateBar+(d.fromLog?`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`:"");
-  if(!isMe()&&S.date>"2026-12-16")h+=`<div class="card"><h3>Your warmup</h3><p class="hint">Make up your own warmup and write what you did, one thing per line.</p><textarea id="wu" placeholder="5 min easy row&#10;Arm circles&#10;10 bodyweight squats">${esc(d.wu||"")}</textarea></div>`;
+  if(!isMe()&&S.date>"2026-12-16"&&!plan()?.noWarmup)h+=`<div class="card"><h3>Your warmup</h3><p class="hint">Make up your own warmup and write what you did, one thing per line.</p><textarea id="wu" placeholder="5 min easy row&#10;Arm circles&#10;10 bodyweight squats">${esc(d.wu||"")}</textarea></div>`;
   else if(p.warmup?.length)h+=`<div class="card warm"><h3>Warmup</h3><ul>${p.warmup.map((w,i)=>`<li class="${d.warm?.[i]?"on":""}"><button class="tick" data-w="${i}" aria-pressed="${!!d.warm?.[i]}" aria-label="Warmup step ${i+1} done">${CHECK}</button><span>${esc(w)}</span></li>`).join("")}</ul></div>`;
   let sec="";
   for(const it of p.items){
