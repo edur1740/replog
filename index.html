@@ -46,7 +46,7 @@ button{cursor:pointer}
 .mlist{margin-top:10px}.mrow{padding:8px 0;border-top:1px solid var(--line)}.mh{display:flex;justify-content:space-between;font-size:15px}.mh b{color:#d01f26}.mbar{height:6px;border-radius:3px;background:var(--line);margin:5px 0 4px;overflow:hidden}.mbar i{display:block;height:100%;background:#d01f26;border-radius:3px}.msrc{font-size:13px;color:var(--mute);line-height:1.45}.msrc b{color:var(--ink);font-weight:600}.msrc em{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 4px}
 .coachn{margin:8px 0 4px;border:1px solid var(--line);border-left:4px solid #d97706;border-radius:10px;padding:6px 10px;background:var(--field)}.coachn summary{font-weight:700;font-size:14px;color:#b45309;cursor:pointer}.cplan{margin:6px 0;font-size:14px}.cplan ol{margin:4px 0 0;padding-left:20px}.cplan li{margin:3px 0}
 .coachn p{margin:6px 0;font-size:14px;line-height:1.45}
-.wrow{grid-template-columns:auto 1fr 46px!important;gap:10px;background:color-mix(in srgb,#d97706 8%,transparent);border-radius:10px}.wrow .n{color:#b45309}.wrow .wl{font-weight:700;font-size:14px;padding-left:4px}.wtxt{font-size:14px;color:var(--mute);align-self:center}
+.wl{font-weight:700;font-size:14px!important;color:#b45309!important;line-height:1.15}.wl small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;width:min(616px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden}
 .rest[hidden]{display:none}.rest.done{background:var(--done);color:#fff}
 .rl{min-width:0}.rl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;font-size:12px;opacity:.75;font-weight:600}.rl b{font-size:30px;line-height:1}
@@ -312,7 +312,7 @@ function fmt(type,x){if(!x)return"";
   if(type==="cardio")return x.t||x.d?[x.t,x.d&&x.d+" m"].filter(Boolean).join(", "):"";
   return x.x||(x.c?"Done":"")}
 
-function counts(){if(isMe()){const d=draft();let t=0,c=0;d.items.forEach(i=>i.sets.forEach(x=>{t++;if(x.c)c++}));return[c,t]}const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<it.sets;i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
+function counts(){if(isMe()){const d=draft();let t=0,c=0;d.items.forEach(i=>i.sets.forEach(x=>{t++;if(x.c)c++}));return[c,t]}const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<nSets(it);i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
 function renderProg(){
   const show=!!(S.mode==="log"&&(isMe()?draft().items.length:plan()));$("prog").hidden=!show;if(!show)return;
   const[c,t]=counts();$("fill").style.width=(t?c/t*100:0)+"%";$("progt").textContent=`${c} of ${t} sets done`;
@@ -327,14 +327,13 @@ function renderTop(){
   renderProg();
 }
 
+const WU0="2026-12-19",wuOn=()=>!isMe()&&!!plan()?.warmupSet,wuPast=()=>wuOn()&&S.date<WU0,nSets=it=>(it.sets||1)-(wuPast()?1:0),hasWu=it=>wuOn()&&!wuPast()&&(it.sets||1)>1;
 function rows(it,d){
   const cols=COLS[it.type]||COLS.lift,prev=lastFor(it.id),c3=cols.length===1;
   let h=`<div class="row hd ${c3?"c3":""}"><span class="n">Set</span><span>Last time</span>${cols.map(c=>`<span style="text-align:center">${c[1]}</span>`).join("")}<span></span></div>`;
-  if(!isMe()){const on=!!d.wset?.[it.id],cardio=it.type==="cardio"||it.type==="step",co=role==="coach";
-    h+=`<div class="row wrow ${on?"on":""}"><span class="n wl">Warmup</span><span class="wtxt">${co?(cardio?"Show him first, then 30 sec easy":"Show him first, then 5 light reps"):(cardio?"Watch Evan, then 30 sec easy":"Watch Evan, then 5 light reps")}</span><button class="tick" data-wtick="${it.id}" aria-pressed="${on}" aria-label="Warmup set done">${CHECK}</button></div>`}
-  for(let i=0;i<it.sets;i++){
+  for(let i=0;i<nSets(it);i++){
     const x=d.sets?.[it.id]?.[i]||{},on=!!x.c;
-    h+=`<div class="row ${c3?"c3":""} ${on?"on":""}"><span class="n num">${i+1}</span><span class="prev num">${esc(fmt(it.type,prev?.[i]))||"–"}</span>${cols.map(([f,lab,im])=>`<input type="text" class="num" inputmode="${im}" id="s-${it.id}-${i}-${f}" data-i="${it.id}" data-s="${i}" data-f="${f}" value="${esc(x[f]??"")}" placeholder="${esc(f==="w"?(String(it.w).match(/[\d.]+/)?.[0]||""):"")}" aria-label="${esc(it.n)} set ${i+1} ${lab}">`).join("")}<button class="tick" data-tick="${it.id}" data-s="${i}" aria-pressed="${on}" aria-label="Mark ${esc(it.n)} set ${i+1} done">${CHECK}</button></div>`;
+    h+=`<div class="row ${c3?"c3":""} ${on?"on":""}">${hasWu(it)&&i===0?`<span class="n wl" style="grid-column:span 2;text-align:left">Warmup <small>light, learn the move</small></span>`:`<span class="n num">${hasWu(it)?i:i+1}</span><span class="prev num">${esc(fmt(it.type,prev?.[i]))||"–"}</span>`}${cols.map(([f,lab,im])=>`<input type="text" class="num" inputmode="${im}" id="s-${it.id}-${i}-${f}" data-i="${it.id}" data-s="${i}" data-f="${f}" value="${esc(x[f]??"")}" placeholder="${esc(f==="w"?(String(it.w).match(/[\d.]+/)?.[0]||""):"")}" aria-label="${esc(it.n)} set ${i+1} ${lab}">`).join("")}<button class="tick" data-tick="${it.id}" data-s="${i}" aria-pressed="${on}" aria-label="Mark ${esc(it.n)} set ${i+1} done">${CHECK}</button></div>`;
   }
   return h;
 }
@@ -376,7 +375,7 @@ function renderLog(){
   let sec="";
   for(const it of p.items){
     if(it.sec&&it.sec!==sec){sec=it.sec;h+=`<div class="sec">${esc(sec)}</div>`}
-    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(it.sets||1)+" set"+((it.sets||1)>1?"s":""),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${["lift","reps","time"].includes(it.type)?restCtl(it.n):""}<div class="grid">${rows(it,d)}</div></div>`;
+    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} set${it.sets-1>1?"s":""}`:`${nSets(it)} set${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${["lift","reps","time"].includes(it.type)?restCtl(it.n):""}<div class="grid">${rows(it,d)}</div></div>`;
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
@@ -486,7 +485,7 @@ function renderEdit(){
     h+=`<div class="card"><div class="eh"><h3>${esc(it.n||"New exercise")}</h3><div class="ctl"><button data-mv="${k}" data-by="-1" aria-label="Move up">↑</button><button data-mv="${k}" data-by="1" aria-label="Move down">↓</button><button class="x" data-del="${k}" aria-label="Remove exercise">✕</button></div></div>
     <div class="f"><label class="lbl" for="e-n-${k}">Exercise</label><input id="e-n-${k}" data-e="${k}" data-k="n" value="${esc(it.n)}"></div>
     <div class="two"><div class="f"><label class="lbl" for="e-ty-${k}">Logs</label><select id="e-ty-${k}" data-e="${k}" data-k="type">${Object.entries(TYPES).map(([v,l])=>`<option value="${v}" ${it.type===v?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="f"><label class="lbl" for="e-s-${k}">Sets</label><input id="e-s-${k}" type="number" min="1" max="12" inputmode="numeric" data-e="${k}" data-k="sets" value="${esc(it.sets)}"></div></div>
+    <div class="f"><label class="lbl" for="e-s-${k}">${!isMe()&&plan()?.warmupSet?"Sets (incl. warmup)":"Sets"}</label><input id="e-s-${k}" type="number" min="1" max="12" inputmode="numeric" data-e="${k}" data-k="sets" value="${esc(it.sets)}"></div></div>
     <div class="two"><div class="f"><label class="lbl" for="e-w-${k}">Weight</label><input id="e-w-${k}" data-e="${k}" data-k="w" value="${esc(it.w)}"></div><div class="f"><label class="lbl" for="e-t-${k}">Target</label><input id="e-t-${k}" data-e="${k}" data-k="t" value="${esc(it.t)}"></div></div>
     <div class="f"><label class="lbl" for="e-sec-${k}">Section heading (optional)</label><input id="e-sec-${k}" data-e="${k}" data-k="sec" value="${esc(it.sec)}"></div>
     <div class="f"><label class="lbl" for="e-tip-${k}">How to do it</label><textarea id="e-tip-${k}" data-e="${k}" data-k="tip">${esc(it.tip)}</textarea></div></div>`;
