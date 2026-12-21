@@ -649,7 +649,7 @@ const rest={map:ls.get("mw-rests",{}),def:+(ls.get("mw-rest",90))||90,len:90,key
     $("rf").style.transform=`scaleX(${this.dur?left/this.dur:0})`;
     if(left<=0&&!$("rest").classList.contains("done")){$("rest").classList.add("done");$("rt").textContent="Go";try{navigator.vibrate?.([300,150,300,150,300])}catch(e){}
       try{const c=this.ac;if(c){c.resume();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.type="square";o.frequency.value=t<.7?880:1320;g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.35,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.28);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}}catch(e){}
-      try{if("Notification" in window&&Notification.permission==="granted"&&document.hidden)navigator.serviceWorker?.ready.then(r=>r.showNotification("Rest's over",{body:this.nm?`Back to ${this.nm}`:"Next set!",tag:"rest",renotify:true,vibrate:[300,150,300],icon:"icon-192.png",badge:"icon-192.png"}))}catch(e){}
+      try{if("Notification" in window&&Notification.permission==="granted"&&document.hidden)navigator.serviceWorker?.ready.then(r=>r.showNotification("Rest's over",{body:this.nm?`Back to ${this.nm}`:"Next set!",tag:"rest",renotify:true,vibrate:[300,150,300],icon:"icon-192.png",badge:"badge-96.png"}))}catch(e){}
       setTimeout(()=>{if($("rest").classList.contains("done"))this.stop()},4000)}},
   stop(){clearInterval(this.t);$("rest").hidden=true;$("rest").classList.remove("done")},
   add(n){if($("rest").classList.contains("done"))return;this.end+=n*1000;this.dur=Math.max(1,this.dur+n);this.len=Math.min(600,Math.max(15,this.len+n));if(this.key){this.map[this.key]=this.len;ls.set("mw-rests",this.map)}if(this.end<=Date.now())this.end=Date.now();this.tick()}};
@@ -670,7 +670,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="40";
+const APPV="41";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
