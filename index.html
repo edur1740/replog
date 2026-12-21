@@ -198,6 +198,11 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb
 </style>
 <style>
 /* Me page: solid blocks, hard edges, one loud thing per section */
+.gympass{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;background:#5b2a86;color:#ffd400;text-decoration:none;padding:16px 16px 14px;margin:0 0 3px!important}
+.gympass b{font-size:40px;line-height:.9;font-weight:800;font-variation-settings:"wdth" 72;text-transform:uppercase}
+.gympass span{grid-column:1;color:#fff;font-weight:600;font-size:14px;margin-top:6px}
+.gympass i{grid-column:2;grid-row:1/3;font-style:normal;font-size:40px;font-weight:800}
+.gympass:active{background:#47206a}
 .mev{--field:color-mix(in srgb,var(--ink) 10%,var(--bg));--meAcc:color-mix(in srgb,var(--acc) 72%,#000)}
 .mev main{padding-left:0;padding-right:0}
 .mev main>*{margin-left:12px;margin-right:12px}
@@ -444,6 +449,8 @@ function banner(){
 function lastByName(n){const k=String(n||"").trim().toLowerCase();if(!k)return null;
   const rows=vis().filter(l=>(l.date||"")<S.date&&(l.items||[]).some(i=>String(i.n).trim().toLowerCase()===k)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   return rows[0]?rows[0].items.find(i=>String(i.n).trim().toLowerCase()===k).sets:null}
+const PF_LINK=/Android/i.test(navigator.userAgent)?"intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.planetfitness;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.planetfitness;end":"https://www.planetfitness.com/mobileapp";
+function gymPass(){return `<a class="gympass" href="${PF_LINK}"><b>Scan in</b><span>Opens the Planet Fitness app</span><i aria-hidden="true">→</i></a>`}
 function renderMe(){
   const d=draft(),names=[...new Set(vis().flatMap(l=>(l.items||[]).map(i=>String(i.n).trim())).filter(Boolean))].sort();
   let h=banner()+`<div class="dh"><div><h2>${esc(d.title||"My workout")}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`;
@@ -632,7 +639,7 @@ function render(){
   if(!plans)return;
   if(S.mode==="form"&&isMe())S.mode="log";$("formtab").hidden=isMe();
   document.body.classList.toggle("mev",isMe()&&S.mode==="log");
-  $("main").innerHTML=S.mode==="log"?ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:renderEdit();
+  $("main").innerHTML=S.mode==="log"?(isMe()?gymPass():"")+ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:renderEdit();
 }
 async function toggleWu(id,on){const k=dk(),p=plans&&plans[k];if(!p)return;const it=p.items.find(x=>x.id===id);if(!it)return;const was=it.wu===true;if(was===on)return;
   const bak=JSON.stringify(p);it.wu=on;it.sets=Math.max(1,(it.sets||1)+(on?1:-1));p.updatedAt=Date.now();render();
@@ -758,7 +765,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="44";
+const APPV="45";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
