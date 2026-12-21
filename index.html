@@ -196,6 +196,91 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style>
+/* Me page: solid blocks, hard edges, one loud thing per section */
+.mev{--field:color-mix(in srgb,var(--ink) 10%,var(--bg));--meAcc:color-mix(in srgb,var(--acc) 72%,#000)}
+.mev main{padding-left:0;padding-right:0}
+.mev main>*{margin-left:12px;margin-right:12px}
+.mev .card{border:0;border-radius:0;background:none;padding:0;margin-bottom:0}
+.mev .pcard{background:var(--ink);color:var(--bg);margin:0 0 22px;padding:18px 16px 12px}
+.mev .pcard h3{font-size:30px;font-variation-settings:"wdth" 75;text-transform:uppercase;margin-bottom:8px}
+.mev .pr{border-top:2px solid color-mix(in srgb,var(--bg) 18%,transparent);font-size:16px;padding:10px 0}
+.mev .pr .ft{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.mev .pr b{color:color-mix(in srgb,var(--done) 55%,var(--bg));font-size:22px;font-variation-settings:"wdth" 80}
+.mev .pcard .hint{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.mev .dh{margin:8px 12px 14px;align-items:flex-end}
+.mev .dh h2{font-size:clamp(46px,14vw,64px);line-height:.88;font-weight:800;font-variation-settings:"wdth" 70;letter-spacing:-.01em}
+.mev .dh .when2{color:var(--ink);font-weight:700;font-size:15px;margin-top:8px}
+.mev .dnav button,.mev .dh input{border:0;border-radius:0;background:var(--field)}
+.mev .dh .d{color:var(--ink);font-weight:600}
+.mev .mday{gap:3px;margin:0 0 26px}
+.mev .mday button{border:0;border-radius:0;background:var(--field);min-height:64px;color:var(--ink);font-weight:600}
+.mev .mday button b{font-size:22px;font-variation-settings:"wdth" 75;font-weight:800}
+.mev .mday button[aria-pressed=true]{background:var(--meAcc);color:#fff}
+.mev .mday button[aria-pressed=true] b{color:#fff}
+.mev .mmap{margin:0 0 26px;padding:0;background:none}
+.mev .mmap h3{font-size:30px;font-variation-settings:"wdth" 75;text-transform:uppercase;margin:0 12px 10px}
+.mev .mmap svg{border-radius:0;max-width:none;margin:0}
+.mev .mleg{max-width:none;margin:8px 12px 0;color:var(--ink);font-weight:600}
+.mev .mleg i{border-radius:0}
+.mtop3{display:none}
+.mev .mtop3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:14px 0 0}
+.mev .mtop3 div{background:#d01f26;color:#fff;padding:12px 10px 10px}
+.mev .mtop3 div:nth-child(2){background:color-mix(in srgb,#d01f26 78%,#000)}
+.mev .mtop3 div:nth-child(3){background:color-mix(in srgb,#d01f26 58%,#000)}
+.mev .mtop3 b{display:block;font-size:44px;line-height:.9;font-weight:800;font-variation-settings:"wdth" 70}
+.mev .mtop3 span{display:block;font-weight:700;font-size:15px;margin-top:6px;line-height:1.15}
+.mev .mtop3 small{font-size:12px;opacity:.85}
+.mev .mlist{margin:14px 12px 0}
+.mev .mrow{border-top:2px solid var(--ink);padding:9px 0}
+.mev .mrow:nth-child(-n+3){display:none}
+.mev .mh b{color:var(--ink)}
+.mev .mbar{height:8px;border-radius:0;background:var(--field)}
+.mev .mbar i{border-radius:0}
+.mev .msrc{color:var(--ink)}
+.mev .msrc em,.mev .mtop span em{border:0;border-radius:0;background:var(--field);padding:0 5px;font-style:normal}
+.mev .mmap>.hint{margin:8px 12px 0!important}
+.mev .banner{border:0;border-radius:0;background:color-mix(in srgb,var(--mid) 75%,var(--ink));color:var(--bg);font-weight:600;margin-bottom:18px}
+.mev .card:has(#me-title){margin-bottom:22px}
+.mev .card:has(#me-title) .lbl{color:var(--ink);font-weight:700}
+.mev .tin{border:0;border-radius:0;background:var(--field)}
+.mev #me-title{font-size:24px;font-weight:800;min-height:56px}
+.mev .ex{border-top:6px solid var(--ink);padding-top:12px;margin-bottom:28px}
+.mev .eh2 .exn{background:none;padding:0;min-height:44px;font-size:clamp(26px,7.5vw,32px);font-weight:800;font-variation-settings:"wdth" 75;letter-spacing:-.01em}
+.mev .eh2 .exn:focus{background:var(--field);padding:0 8px}
+.mev .xb{border:0;border-radius:0;background:var(--field)}
+.mev .mg{color:var(--ink);font-weight:600}
+.mev .mg select{border:0;border-radius:0}
+.mev .hint{color:var(--ink)}
+.mev .rrow{color:var(--ink);font-weight:600}
+.mev .rrow b{font-size:24px;font-weight:800;font-variation-settings:"wdth" 75}
+.mev .rrow button{border:0;border-radius:0;background:var(--field);font-weight:700}
+.mev .row.hd{color:var(--ink)}
+.mev .row .n{color:var(--ink);font-size:20px;font-weight:800}
+.mev .row.hd .n{font-size:12px;font-weight:600}
+.mev .row .prev{color:var(--ink);font-weight:700;font-size:14px}
+.mev .row input[type=text]{border:0;border-radius:0;background:var(--field);font-size:19px;font-weight:750}
+.mev .row.on input[type=text]{background:var(--doneBg);color:var(--done)}
+.mev .tick{border:0;border-radius:0;background:var(--field)}
+.mev .tick[aria-pressed=true]{background:var(--done);color:var(--bg)}
+.mev .addset{border:0!important;background:none!important;color:var(--acc)!important;font-weight:800!important;text-align:left;padding:0;min-height:44px;width:auto;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mev .addset::before{content:"+ "}
+.mev .acts{margin:0 12px 26px!important}
+.mev #addex{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:0;font-weight:800;font-size:18px;min-height:60px}
+.mev .empty{border-top:6px solid var(--ink);color:var(--ink)}
+.mev .card:has(#save){background:var(--ink);color:var(--bg);padding:20px 16px 18px;margin:0}
+.mev .card:has(#save) h3{font-size:34px;font-variation-settings:"wdth" 72;text-transform:uppercase}
+.mev .card:has(#save) .lbl{color:var(--bg)}
+.mev .feel{gap:3px}
+.mev .feel button{border:0;border-radius:0;background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg);font-size:17px;font-weight:700;min-height:54px}
+.mev .feel button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.mev .card:has(#save) textarea{border:0;border-radius:0;background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg)}
+.mev .card:has(#save) textarea::placeholder{color:color-mix(in srgb,var(--bg) 60%,transparent)}
+.mev .card:has(#save) .acts{margin:12px 0 0!important}
+.mev #save{background:var(--meAcc);color:#fff;border-radius:0;min-height:60px;font-size:19px;font-weight:800}
+.mev #copy,.mev #clear{border:0;border-radius:0;background:none;color:var(--bg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
+.mev #clear{color:var(--bg);opacity:.8}
+</style>
 <div class="rest" id="rest" hidden role="timer" aria-live="off"><div class="rl"><small id="rn">Rest</small><b class="num" id="rt">1:30</b></div><div class="rb"><button data-r="-15" aria-label="15 seconds less">−15</button><button data-r="15" aria-label="15 seconds more">+15</button><button class="skip" data-r="skip">Skip</button></div><div class="rbar"><i id="rf"></i></div></div>
 <div class="upd" id="upd" hidden role="status"><span>RepLog has an update.</span><button id="updgo">Reload</button></div>
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
@@ -367,7 +452,7 @@ function renderMe(){
   if(d.fromLog)h+=`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`;
   h+=`<div class="card"><label class="lbl" for="me-title">What did you train?</label><input id="me-title" class="tin" placeholder="Push, Pull, Legs, Arms…" value="${esc(d.title)}"></div><datalist id="exnames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
   d.items.forEach((it,i)=>{const prev=lastByName(it.n);
-    h+=`<div class="card ex"><div class="eh2"><input class="tin exn" id="me-n-${i}" data-mi="${i}" data-mk="n" list="exnames" placeholder="Exercise name" aria-label="Exercise ${i+1} name" value="${esc(it.n)}"><button class="xb" data-delex="${i}" aria-label="Remove ${esc(it.n||"exercise")}">✕</button></div>${mgCtl(it,i)}${it.t||it.tw?`<p class="hint" style="margin:6px 0 2px"><b>${it.sets.length} sets · ${esc(it.t)}${it.tw?" · "+esc(it.tw):""}</b>${it.tip?"<br>"+esc(it.tip):""}</p>`:""}${it.n?restCtl(it.n):""}<div class="grid"><div class="row hd"><span class="n">Set</span><span>Last time</span><span style="text-align:center">lb</span><span style="text-align:center">Reps</span><span></span></div>`;
+    h+=`<div class="card ex"><div class="eh2"><input class="tin exn" style="${String(it.n||"").length>24?"font-size:20px":String(it.n||"").length>17?"font-size:24px":""}" id="me-n-${i}" data-mi="${i}" data-mk="n" list="exnames" placeholder="Exercise name" aria-label="Exercise ${i+1} name" value="${esc(it.n)}"><button class="xb" data-delex="${i}" aria-label="Remove ${esc(it.n||"exercise")}">✕</button></div>${mgCtl(it,i)}${it.t||it.tw?`<p class="hint" style="margin:6px 0 2px"><b>${it.sets.length} set${it.sets.length===1?"":"s"} · ${esc(it.t)}${it.tw?" · "+esc(it.tw):""}</b>${it.tip?"<br>"+esc(it.tip):""}</p>`:""}${it.n?restCtl(it.n):""}<div class="grid"><div class="row hd"><span class="n">Set</span><span>Last time</span><span style="text-align:center">lb</span><span style="text-align:center">Reps</span><span></span></div>`;
     it.sets.forEach((x,j)=>{h+=`<div class="row ${x.c?"on":""}"><span class="n num">${j+1}</span><span class="prev num">${esc(fmt("lift",prev?.[j]))||"–"}</span><input type="text" class="num" inputmode="decimal" id="me-${i}-${j}-w" data-mi="${i}" data-ms="${j}" data-mf="w" value="${esc(x.w||"")}" aria-label="Set ${j+1} weight"><input type="text" class="num" inputmode="numeric" id="me-${i}-${j}-r" data-mi="${i}" data-ms="${j}" data-mf="r" value="${esc(x.r||"")}" aria-label="Set ${j+1} reps"><button class="tick" data-mtick="${i}" data-ms="${j}" aria-pressed="${!!x.c}" aria-label="Mark set ${j+1} done">${CHECK}</button></div>`});
     h+=`</div><button class="btn ghost addset" data-addset="${i}">Add set</button></div>`});
   if(!d.items.length)h+=`<div class="empty"><b>No exercises yet</b>Tap Add exercise for each thing you do.</div>`;
@@ -502,9 +587,10 @@ const ANAT={"traps":["222,150 214,185 205,197 226,198 228,165","242,150 250,185 
 function muscleMap(items){const src={},sc=musScore(items,src),mx=Math.max(0,...Object.values(sc));if(!mx)return"";
   const ov=Object.entries(ANAT).filter(([k])=>sc[k]).map(([k,ps])=>{const t=Math.min(1,sc[k]/mx);return ps.map(p=>`<polygon points="${p}" fill="rgb(222,${Math.round(70-50*t)},${Math.round(70-45*t)})" fill-opacity="${(.06+.89*t).toFixed(2)}"/>`).join("")}).join("");
   const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
-  return `<div class="card mmap"><h3>Muscles this workout</h3><svg viewBox="40 40 820 820" role="img" aria-label="Muscle map. ${esc(top.map(([k,v])=>MUS[k]+" "+(+v.toFixed(1))+" sets").join(", "))}"><defs><filter id="mmSoft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs><image href="assets/anatomy.jpg" x="0" y="0" width="900" height="900"/><g filter="url(#mmSoft)" style="mix-blend-mode:multiply">${ov}</g></svg>
+  return `<div class="card mmap"><h3>Muscles this workout</h3><svg viewBox="40 40 820 820" role="img" aria-label="Muscle map. ${esc(top.map(([k,v])=>MUS[k]+" "+(+v.toFixed(1))+(+v.toFixed(1)===1?" set":" sets")).join(", "))}"><defs><filter id="mmSoft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs><image href="assets/anatomy.jpg" x="0" y="0" width="900" height="900"/><g filter="url(#mmSoft)" style="mix-blend-mode:multiply">${ov}</g></svg>
   <div class="mleg"><span>Not worked</span><i></i><span>Worked most</span></div>
-  <div class="mlist">${top.map(([k,v])=>`<div class="mrow"><div class="mh"><span>${MUS[k]}</span><b class="num">${+v.toFixed(1)} sets</b></div><div class="mbar"><i style="width:${Math.round(100*v/mx)}%"></i></div><div class="msrc">${src[k].sort((a,b)=>b[1]-a[1]).map(([n,x,main])=>`${esc(n)} <b class="num">${+x.toFixed(2)}</b>${main?"":` <em>helper</em>`}`).join(" · ")}</div></div>`).join("")}</div><p class="hint" style="margin:6px 0 0">A full set counts when the muscle does the main work. Helper muscles count as part of a set.</p></div>`}
+  <div class="mtop3">${top.slice(0,3).map(([k,v])=>`<div><b class="num">${+v.toFixed(1)}</b><span>${MUS[k]}</span><small>${+v.toFixed(1)===1?"set":"sets"}</small></div>`).join("")}</div>
+  <div class="mlist">${top.map(([k,v])=>`<div class="mrow"><div class="mh"><span>${MUS[k]}</span><b class="num">${+v.toFixed(1)} ${+v.toFixed(1)===1?"set":"sets"}</b></div><div class="mbar"><i style="width:${Math.round(100*v/mx)}%"></i></div><div class="msrc">${src[k].sort((a,b)=>b[1]-a[1]).map(([n,x,main])=>`${esc(n)} <b class="num">${+x.toFixed(2)}</b>${main?"":` (helper)`}`).join(" · ")}</div></div>`).join("")}</div><p class="hint" style="margin:6px 0 0">A full set counts when the muscle does the main work. Helper muscles count as part of a set.</p></div>`}
 function ups(){const u=exData().map(e=>({e,g:gainOf(e)})).filter(x=>x.g).sort((a,b)=>b.g.score-a.g.score).slice(0,6);
   const t=isMe()?"Your progress":role==="coach"?"Mason's progress":"Your progress";
   return `<div class="card pcard"><h3>${t}</h3>${u.length?u.map(({e,g})=>`<div class="pr"><span>${esc(e.n)}</span><span class="ft num">${esc(g.from)} → ${esc(g.to)}</span><b class="num">${esc(g.gain)}</b></div>`).join(""):`<p class="hint" style="margin:6px 0 0">Nothing has gone up yet. Do an exercise twice and it shows here.</p>`}</div>`}
@@ -545,6 +631,7 @@ function render(){
   pend=false;renderTop();
   if(!plans)return;
   if(S.mode==="form"&&isMe())S.mode="log";$("formtab").hidden=isMe();
+  document.body.classList.toggle("mev",isMe()&&S.mode==="log");
   $("main").innerHTML=S.mode==="log"?ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:renderEdit();
 }
 async function toggleWu(id,on){const k=dk(),p=plans&&plans[k];if(!p)return;const it=p.items.find(x=>x.id===id);if(!it)return;const was=it.wu===true;if(was===on)return;
@@ -671,7 +758,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="43";
+const APPV="44";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
