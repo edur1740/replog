@@ -658,14 +658,19 @@ const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+
 async function notifyFn(body){return fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({code,...body})}).then(r=>r.json())}
 function bellState(){const ok="Notification" in window&&Notification.permission==="granted";$("bell").classList.toggle("on",ok);$("bell").setAttribute("aria-label",ok?"Notifications on. Send a test":"Turn on notifications")}
 $("bell").addEventListener("click",async()=>{
+  const step=t=>{$("bell").dataset.step=t};
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){toast("This phone or browser can't do notifications. Install RepLog to your Home Screen first.");return}
-  try{const p=await Notification.requestPermission();bellState();if(p!=="granted"){toast("Notifications are blocked. Turn them on for RepLog in your phone's settings.");return}
-    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  toast("Turning on notifications…");
+  try{step("permission");const p=await Notification.requestPermission();bellState();if(p!=="granted"){toast("Notifications are blocked. Turn them on for RepLog in your phone's settings.");return}
+    step("worker");let reg=await navigator.serviceWorker.getRegistration();if(!reg)reg=await navigator.serviceWorker.register("sw.js");
+    reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error("service worker not ready")),8000))]);
+    step("subscribe");let sub=await reg.pushManager.getSubscription();
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-    const sj=sub.toJSON();await rpc("replog_save_sub",{code,sub:sj});
-    const r=await notifyFn({kind:"test",endpoint:sj.endpoint});toast(r.sent?"Notifications on. Test sent!":"Notifications on, but the test didn't go through. Try again.")}
-  catch(e){toast("Couldn't turn on notifications: "+(e.message||e))}});
-const APPV="39";
+    step("save");const sj=sub.toJSON();await rpc("replog_save_sub",{code,sub:sj});
+    step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
+    if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
+  catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
+const APPV="40";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
