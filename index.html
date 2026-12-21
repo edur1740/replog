@@ -472,7 +472,7 @@ const MAPR=[
 [/pull-?up|chin-?up/,{lats:1,biceps:.5,upback:.5,rdelt:.25,forearms:.25}],
 [/pulldown|pull-?down/,{lats:1,biceps:.5,upback:.5,rdelt:.25,forearms:.25}],
 [/bear crawl|crawl/,{abs:.5,fdelt:.5,quads:.25,obliques:.25}],
-[/crunch|plank|\bab\b|abs\b|sit-?up|pallof|twist|wood ?chop/,{abs:1,obliques:.5}],
+[/pallof|wood ?chop|twist|side plank|suitcase/,{obliques:1,abs:.5}],[/crunch|plank|\bab\b|abs\b|sit-?up/,{abs:1,obliques:.5}],
 [/face pull/,{rdelt:1,upback:.75,traps:.5}],
 [/rear delt|reverse fly|reverse pec/,{rdelt:1,upback:.5,traps:.25}],
 [/lateral raise|lat raise|side raise/,{sdelt:1,traps:.25}],
@@ -650,7 +650,7 @@ const rest={map:ls.get("mw-rests",{}),def:+(ls.get("mw-rest",90))||90,len:90,key
       setTimeout(()=>{if($("rest").classList.contains("done"))this.stop()},4000)}},
   stop(){clearInterval(this.t);$("rest").hidden=true;$("rest").classList.remove("done")},
   add(n){if($("rest").classList.contains("done"))return;this.end+=n*1000;this.dur=Math.max(1,this.dur+n);this.len=Math.min(600,Math.max(15,this.len+n));if(this.key){this.map[this.key]=this.len;ls.set("mw-rests",this.map)}if(this.end<=Date.now())this.end=Date.now();this.tick()}};
-const APPV="37";
+const APPV="38";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
