@@ -52,6 +52,7 @@ button{cursor:pointer}
 .swap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}.swap span{font-size:12px;color:var(--mute);font-weight:600}.swap button{min-height:34px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font-size:13px;padding:0 11px}.swap button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .formf{display:block;width:calc(100% + 28px);margin:-8px -14px 0;border:0;height:calc(100dvh - 150px - env(safe-area-inset-bottom));background:var(--bg)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:20;width:min(616px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--acc);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2)}.upd[hidden]{display:none}.upd button{min-height:40px;border:0;border-radius:10px;background:#fff;color:var(--acc);font:inherit;font-weight:700;padding:0 16px}
+#bell.on{color:var(--acc)}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;width:min(616px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden}
 .rest[hidden]{display:none}.rest.done{background:var(--done);color:#fff}
 .rl{min-width:0}.rl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;font-size:12px;opacity:.75;font-weight:600}.rl b{font-size:30px;line-height:1}
@@ -92,7 +93,7 @@ button{cursor:pointer}
 .prog .fill{height:100%;background:var(--done);width:0;transition:width .25s}
 </style>
 <div class="top"><div class="wrap">
-  <div class="brand"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#2347c6"/><g fill="#fff"><rect x="70" y="91" width="52" height="10" rx="3"/><rect x="62" y="82" width="6" height="28" rx="2"/><rect x="124" y="82" width="6" height="28" rx="2"/><rect x="46" y="56" width="14" height="80" rx="5"/><rect x="132" y="56" width="14" height="80" rx="5"/><rect x="36" y="70" width="8" height="52" rx="4"/><rect x="148" y="70" width="8" height="52" rx="4"/><rect x="26" y="91" width="10" height="10" rx="3"/><rect x="156" y="91" width="10" height="10" rx="3"/></g></svg><h1>RepLog</h1></div><div class="tr"><div class="who" id="who" hidden><button data-who="mason">Mason</button><button data-who="me">Me</button></div><small id="sync" class="num"></small><button class="th" id="theme" aria-label="Theme"></button></div></div>
+  <div class="brand"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#2347c6"/><g fill="#fff"><rect x="70" y="91" width="52" height="10" rx="3"/><rect x="62" y="82" width="6" height="28" rx="2"/><rect x="124" y="82" width="6" height="28" rx="2"/><rect x="46" y="56" width="14" height="80" rx="5"/><rect x="132" y="56" width="14" height="80" rx="5"/><rect x="36" y="70" width="8" height="52" rx="4"/><rect x="148" y="70" width="8" height="52" rx="4"/><rect x="26" y="91" width="10" height="10" rx="3"/><rect x="156" y="91" width="10" height="10" rx="3"/></g></svg><h1>RepLog</h1></div><div class="tr"><div class="who" id="who" hidden><button data-who="mason">Mason</button><button data-who="me">Me</button></div><small id="sync" class="num"></small><button class="th" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><button class="th" id="theme" aria-label="Theme"></button></div></div>
   <div class="prog" id="prog" hidden><div class="track"><div class="fill" id="fill"></div></div><span id="progt" class="num"></span></div>
 </div></div>
 
@@ -625,6 +626,7 @@ async function saveLog(b){
   try{
     const q=queue().filter(l=>!(l.date===rec.date&&l.day===rec.day));q.push(rec);ls.set("mw-queue",q);
     const ok=await flush();toast(ok?"Workout saved and synced":"Saved on this phone. It'll sync when you're online.")
+    if(ok&&role==="athlete")notifyFn({kind:"workout",title:`Mason finished ${rec.title||"his workout"}`,text:rec.text.split("\n").slice(1).join("\n")}).catch(()=>{});
     delete S.draft[dkey()];keep();dbErr="";render();
   }catch(err){b.disabled=false;b.textContent="Save workout";dbErr="This workout didn't save to the shared log. Your entries are still here. Tap Copy results and text them instead.";render()}
 }
@@ -642,18 +644,31 @@ const ICONS={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const TNAME={auto:"Auto",light:"Light",dark:"Dark"};
 function applyTheme(){const t=ls.get("mw-theme","auto");const r=document.documentElement;if(t==="auto")r.removeAttribute("data-rl");else r.dataset.rl=t;document.querySelector('meta[name=theme-color]')?.setAttribute("content",getComputedStyle(r).getPropertyValue("--bg").trim()||"#2347c6");$("theme").innerHTML=ICONS[t];$("theme").setAttribute("aria-label",`Theme: ${TNAME[t]}. Tap to change.`)}
 const rest={map:ls.get("mw-rests",{}),def:+(ls.get("mw-rest",90))||90,len:90,key:"",end:0,t:null,dur:0,
-  start(n){this.map=ls.get("mw-rests",{});this.key=String(n||"").trim().toLowerCase();this.len=+this.map[this.key]||this.def;$("rn").textContent=n?`Rest · ${n}`:"Rest";this.dur=this.len;this.end=Date.now()+this.len*1000;$("rest").classList.remove("done");$("rest").hidden=false;clearInterval(this.t);this.t=setInterval(()=>this.tick(),250);this.tick()},
+  start(n){try{this.ac=this.ac||new (window.AudioContext||window.webkitAudioContext)();this.ac.resume()}catch(e){}this.nm=n||"";this.map=ls.get("mw-rests",{});this.key=String(n||"").trim().toLowerCase();this.len=+this.map[this.key]||this.def;$("rn").textContent=n?`Rest · ${n}`:"Rest";this.dur=this.len;this.end=Date.now()+this.len*1000;$("rest").classList.remove("done");$("rest").hidden=false;clearInterval(this.t);this.t=setInterval(()=>this.tick(),250);this.tick()},
   tick(){const left=Math.max(0,Math.ceil((this.end-Date.now())/1000));$("rt").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
     $("rf").style.transform=`scaleX(${this.dur?left/this.dur:0})`;
-    if(left<=0&&!$("rest").classList.contains("done")){$("rest").classList.add("done");$("rt").textContent="Go";try{navigator.vibrate?.([300,150,300])}catch(e){}
-      try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.5)}catch(e){}
+    if(left<=0&&!$("rest").classList.contains("done")){$("rest").classList.add("done");$("rt").textContent="Go";try{navigator.vibrate?.([300,150,300,150,300])}catch(e){}
+      try{const c=this.ac;if(c){c.resume();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.type="square";o.frequency.value=t<.7?880:1320;g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.35,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.28);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}}catch(e){}
+      try{if("Notification" in window&&Notification.permission==="granted"&&document.hidden)navigator.serviceWorker?.ready.then(r=>r.showNotification("Rest's over",{body:this.nm?`Back to ${this.nm}`:"Next set!",tag:"rest",renotify:true,vibrate:[300,150,300],icon:"icon-192.png",badge:"icon-192.png"}))}catch(e){}
       setTimeout(()=>{if($("rest").classList.contains("done"))this.stop()},4000)}},
   stop(){clearInterval(this.t);$("rest").hidden=true;$("rest").classList.remove("done")},
   add(n){if($("rest").classList.contains("done"))return;this.end+=n*1000;this.dur=Math.max(1,this.dur+n);this.len=Math.min(600,Math.max(15,this.len+n));if(this.key){this.map[this.key]=this.len;ls.set("mw-rests",this.map)}if(this.end<=Date.now())this.end=Date.now();this.tick()}};
-const APPV="38";
+const VAPID="BD6LojxTc_1qsppyVRbS8nO_Nyy6Xc8p3oDIKdkxF-904fP9Dhjo-AtwPSsF6Rp2biGtshBibx5pkg94AlB6w0s",FN=SB+"/functions/v1/replog-notify";
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function notifyFn(body){return fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({code,...body})}).then(r=>r.json())}
+function bellState(){const ok="Notification" in window&&Notification.permission==="granted";$("bell").classList.toggle("on",ok);$("bell").setAttribute("aria-label",ok?"Notifications on. Send a test":"Turn on notifications")}
+$("bell").addEventListener("click",async()=>{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){toast("This phone or browser can't do notifications. Install RepLog to your Home Screen first.");return}
+  try{const p=await Notification.requestPermission();bellState();if(p!=="granted"){toast("Notifications are blocked. Turn them on for RepLog in your phone's settings.");return}
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    const sj=sub.toJSON();await rpc("replog_save_sub",{code,sub:sj});
+    const r=await notifyFn({kind:"test",endpoint:sj.endpoint});toast(r.sent?"Notifications on. Test sent!":"Notifications on, but the test didn't go through. Try again.")}
+  catch(e){toast("Couldn't turn on notifications: "+(e.message||e))}});
+const APPV="39";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
-checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
+bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 $("rest").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.r==="skip")rest.stop();else rest.add(+b.dataset.r)});
 $("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;who=b.dataset.who;ls.set("mw-who",who);ed=null;document.activeElement?.blur?.();render();scrollTo(0,0)});
 $("theme").addEventListener("click",()=>{const o=["auto","light","dark"],t=ls.get("mw-theme","auto");ls.set("mw-theme",o[(o.indexOf(t)+1)%3]);applyTheme()});
