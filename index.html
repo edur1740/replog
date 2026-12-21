@@ -382,6 +382,7 @@ function renderLog(){
   const dateBar=`<div class="dh"><div><h2>${p?esc(p.title):"Rest day"}</h2><div class="when2">${esc(nice(S.date))}${S.date===localDate()?" · Today":""}</div></div><div class="dnav"><button data-step="-1" aria-label="Previous day">‹</button><label class="d">Date<input type="date" id="date" value="${esc(S.date)}"></label><button data-step="1" aria-label="Next day">›</button></div></div>`;
   if(!p)return banner()+dateBar+`<div class="empty"><b>${dk()?"No workout planned for this day":"No workout on weekends"}</b>${dk()?(role==="coach"?"Add one from Edit plan.":"Ask your trainer to add one."):"Use the arrows or the calendar to pick a weekday."}</div>`;
   let h=banner()+dateBar+(d.fromLog?`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`:"");
+  if(!isMe()&&p.note)h+=`<div class="card"><h3>Note from Evan</h3><p>${esc(p.note)}</p></div>`;
   if(!isMe()&&S.date>"2026-12-16"&&!plan()?.noWarmup)h+=`<div class="card"><h3>Your warmup</h3><p class="hint">Make up your own warmup and write what you did, one thing per line.</p><textarea id="wu" placeholder="5 min easy row&#10;Arm circles&#10;10 bodyweight squats">${esc(d.wu||"")}</textarea></div>`;
   else if(p.warmup?.length)h+=`<div class="card warm"><h3>Warmup</h3><ul>${p.warmup.map((w,i)=>`<li class="${d.warm?.[i]?"on":""}"><button class="tick" data-w="${i}" aria-pressed="${!!d.warm?.[i]}" aria-label="Warmup step ${i+1} done">${CHECK}</button><span>${esc(w)}</span></li>`).join("")}</ul></div>`;
   let sec="";
@@ -524,7 +525,7 @@ function renderEdit(){
   const p=ed||(ed=JSON.parse(JSON.stringify((plans&&plans[ek()])||{title:"",warmup:[],items:[]})));
   let h=`<div class="banner">${isMe()?"Editing your own plan. Mason can't see it.":`Changes update ${esc(dayName(ek()))} for everyone. Only the app's owner can save them.`}</div>${isMe()?`<div class="mday" role="group" aria-label="Which day">${ME.map(k=>`<button data-me="${k}" aria-pressed="${k===ek()}"><b>Day ${k[1]}</b></button>`).join("")}</div>`:""}
   <div class="card"><div class="f"><label class="lbl" for="e-title">Workout name</label><input id="e-title" value="${esc(p.title)}"></div>
-  <div class="f"><label class="lbl" for="e-warm">Warmup, one step per line</label><textarea id="e-warm">${esc((p.warmup||[]).join("\n"))}</textarea></div></div>`;
+  <div class="f"><label class="lbl" for="e-warm">Warmup, one step per line</label><textarea id="e-warm">${esc((p.warmup||[]).join("\n"))}</textarea></div>${isMe()?"":`<div class="f"><label class="lbl" for="e-note">Note for Mason (shows at the top of his workout)</label><textarea id="e-note">${esc(p.note||"")}</textarea></div>`}</div>`;
   p.items.forEach((it,k)=>{
     h+=`<div class="card"><div class="eh"><h3>${esc(it.n||"New exercise")}</h3><div class="ctl"><button data-mv="${k}" data-by="-1" aria-label="Move up">↑</button><button data-mv="${k}" data-by="1" aria-label="Move down">↓</button><button class="x" data-del="${k}" aria-label="Remove exercise">✕</button></div></div>
     <div class="f"><label class="lbl" for="e-n-${k}">Exercise</label><input id="e-n-${k}" data-e="${k}" data-k="n" value="${esc(it.n)}"></div>
@@ -566,7 +567,7 @@ $("main").addEventListener("input",e=>{
     else if(t.id==="notes")d.notes=t.value;else if(t.id==="wu")d.wu=t.value;else if(t.id==="date"){if(t.value){S.date=t.value;t.blur();pend=false;render()}return}
     keep();return}
   if(S.mode==="edit"&&ed){
-    if(t.id==="e-title")ed.title=t.value;else if(t.id==="e-warm")ed.warmup=t.value.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(t.id==="e-title")ed.title=t.value;else if(t.id==="e-note")ed.note=t.value.trim();else if(t.id==="e-warm")ed.warmup=t.value.split("\n").map(s=>s.trim()).filter(Boolean);
     else if(t.dataset.e!==undefined){const it=ed.items[+t.dataset.e];it[t.dataset.k]=t.dataset.k==="sets"?Math.max(1,Math.min(12,parseInt(t.value)||1)):t.value}
   }
 });
@@ -670,7 +671,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="42";
+const APPV="43";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
