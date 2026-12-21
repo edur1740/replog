@@ -450,11 +450,43 @@ function gainOf(e){if(e.days.length<2)return null;const asst=/assist/i.test(e.n)
 const restSec=n=>+(ls.get("mw-rests",{})[String(n||"").trim().toLowerCase()])||+(ls.get("mw-rest",90))||90,mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
 function restCtl(n){return `<div class="rrow"><span>Rest <b class="num">${mmss(restSec(n))}</b></span><button data-rr="${esc(n)}" data-d="-15" aria-label="Shorter rest for ${esc(n)}">−15</button><button data-rr="${esc(n)}" data-d="15" aria-label="Longer rest for ${esc(n)}">+15</button></div>`}
 const MUS={chest:"Chest",fdelt:"Front delts",sdelt:"Side delts",rdelt:"Rear delts",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",traps:"Traps",lats:"Lats",upback:"Upper back",lowback:"Lower back",glutes:"Glutes",quads:"Quads",hams:"Hamstrings",adduct:"Inner thighs",calves:"Calves"};
-const MAPR=[[/calf|calves/,{calves:1}],[/leg press|hack squat|pendulum/,{quads:1,glutes:.5}],[/leg curl|hamstring curl|nordic/,{hams:1}],[/leg extension/,{quads:1}],[/abductor/,{glutes:1}],[/adductor/,{adduct:1}],[/deadlift|rdl|romanian|good morning/,{hams:1,glutes:1,lowback:.5}],[/lunge|split squat|step-?up/,{quads:1,glutes:.75}],[/cossack/,{adduct:1,quads:.5,glutes:.5}],[/squat/,{quads:1,glutes:.5,abs:.25,adduct:.25}],[/swing/,{glutes:1,hams:.75,lowback:.25}],[/bridge|hip thrust|glute/,{glutes:1,hams:.25}],[/back extension|hyperextension|superman/,{lowback:1,glutes:.5}],
-[/knee raise|leg raise|toes to bar/,{abs:1,obliques:.25,forearms:.25}],[/dead ?hang|^hangs?$/,{forearms:1,lats:.25}],[/carry|farmer|suitcase/,{forearms:1,traps:.75,abs:.5,obliques:.25}],[/pull-?up|chin-?up|pulldown|pull-?down/,{lats:1,biceps:.5,upback:.5,rdelt:.25,forearms:.25}],[/bear crawl|crawl/,{abs:.5,fdelt:.5,quads:.25}],[/crunch|plank|\bab\b|abs\b|sit-?up|pallof|twist|wood ?chop/,{abs:1,obliques:.5}],
-[/face pull/,{rdelt:1,upback:.5,traps:.25}],[/rear delt|reverse fly|reverse pec/,{rdelt:1,upback:.5}],[/lateral raise|lat raise|side raise/,{sdelt:1}],[/front raise/,{fdelt:1}],[/shrug/,{traps:1}],
-[/hammer/,{biceps:1,forearms:.75}],[/curl/,{biceps:1,forearms:.25}],[/tricep|pushdown|push-?down|skull|kickback|french press/,{triceps:1}],[/dip.*chest|chest.*dip/,{chest:1,triceps:.75,fdelt:.5}],[/dip/,{triceps:1,chest:.5,fdelt:.5}],[/push-?up/,{chest:1,triceps:.5,fdelt:.5}],
-[/shoulder press|overhead press|military|arnold/,{fdelt:1,sdelt:.5,triceps:.5}],[/fly|flye|pec deck|crossover/,{chest:1,fdelt:.25}],[/chest press|bench|db press|dumbbell press|incline|decline|smith.*press|press/,{chest:1,fdelt:.5,triceps:.5}],[/row/,{upback:1,lats:.75,rdelt:.5,biceps:.5}]];
+const MAPR=[
+[/calf|calves/,{calves:1}],
+[/leg press|hack squat|pendulum/,{quads:1,glutes:.5,adduct:.25}],
+[/leg curl|hamstring curl|nordic/,{hams:1}],
+[/leg extension/,{quads:1}],
+[/abductor/,{glutes:1}],[/adductor/,{adduct:1}],
+[/rdl|romanian|stiff.?leg|good morning/,{hams:1,glutes:.75,lowback:.5,forearms:.25}],
+[/deadlift/,{glutes:1,hams:.75,lowback:.75,quads:.5,traps:.25,forearms:.25}],
+[/lunge|split squat|step-?up/,{quads:1,glutes:.75,adduct:.5,hams:.25}],
+[/cossack/,{adduct:1,quads:.75,glutes:.5}],
+[/squat/,{quads:1,glutes:.5,adduct:.5,abs:.25}],
+[/swing/,{glutes:1,hams:.75,lowback:.25,forearms:.25}],
+[/bridge|hip thrust|glute/,{glutes:1,hams:.25}],
+[/back extension|hyperextension|superman/,{lowback:1,glutes:.5,hams:.25}],
+[/knee raise|leg raise|toes to bar/,{abs:1,obliques:.25,forearms:.25}],
+[/dead ?hang|^hangs?$/,{forearms:1,lats:.25}],
+[/carry|farmer|suitcase/,{forearms:1,traps:.75,abs:.5,obliques:.5,glutes:.25}],
+[/pull-?up|chin-?up/,{lats:1,biceps:.5,upback:.5,rdelt:.25,forearms:.25}],
+[/pulldown|pull-?down/,{lats:1,biceps:.5,upback:.5,rdelt:.25,forearms:.25}],
+[/bear crawl|crawl/,{abs:.5,fdelt:.5,quads:.25,obliques:.25}],
+[/crunch|plank|\bab\b|abs\b|sit-?up|pallof|twist|wood ?chop/,{abs:1,obliques:.5}],
+[/face pull/,{rdelt:1,upback:.75,traps:.5}],
+[/rear delt|reverse fly|reverse pec/,{rdelt:1,upback:.5,traps:.25}],
+[/lateral raise|lat raise|side raise/,{sdelt:1,traps:.25}],
+[/front raise/,{fdelt:1}],[/shrug/,{traps:1}],[/upright row|high pull|vertical row/,{sdelt:1,traps:.75,fdelt:.25,biceps:.25}],
+[/hammer/,{biceps:1,forearms:.75}],[/curl/,{biceps:1,forearms:.25}],
+[/triceps press|dip machine|seated dip/,{triceps:1,chest:.5,fdelt:.25}],
+[/overhead.*(tricep|extension)|tricep.*overhead|skull|french press/,{triceps:1}],
+[/tricep|pushdown|push-?down|kickback/,{triceps:1}],
+[/dip.*chest|chest.*dip/,{chest:1,triceps:.75,fdelt:.5}],[/dip/,{triceps:1,chest:.5,fdelt:.5}],
+[/push-?up/,{chest:1,triceps:.5,fdelt:.5,abs:.25}],
+[/shoulder press|overhead press|military|arnold/,{fdelt:1,sdelt:.5,triceps:.5,traps:.25}],
+[/low.?to.?high.*fl|incline.*fl/,{chest:1,fdelt:.5}],[/fly|flye|pec deck|crossover/,{chest:1,fdelt:.25}],
+[/low.?incline/,{chest:1,fdelt:.5,triceps:.5}],[/incline/,{chest:1,fdelt:.75,triceps:.5}],
+[/chest press|bench|db press|dumbbell press|decline|smith.*press|press/,{chest:1,fdelt:.5,triceps:.5}],
+[/wide.*row|row.*wide/,{upback:1,rdelt:.75,traps:.5,lats:.5,biceps:.5,sdelt:.25}],
+[/row/,{lats:1,upback:.75,rdelt:.5,biceps:.5,traps:.25}]];
 const myMg=()=>ls.get("mw-mg",{}),mgKey=n=>String(n||"").trim().toLowerCase();
 function musOf(n){const k=mgKey(n),c=myMg()[k];if(c)return{[c]:1};const m=MAPR.find(([re])=>re.test(k));return m?m[1]:null}
 function musScore(items,src){const sc={};items.forEach(it=>{const sets=Array.isArray(it.sets)?it.sets.length:(+it.sets||1),m=musOf(it.n);if(m)for(const k in m){sc[k]=(sc[k]||0)+sets*m[k];if(src)(src[k]=src[k]||[]).push([it.n,sets*m[k],m[k]===1])}});return sc}
