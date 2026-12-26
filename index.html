@@ -24,6 +24,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.movegif{display:block;width:min(240px,100%);height:auto;aspect-ratio:1;border-radius:14px;margin:10px 0 4px;background:#1C2128}
 </style>
 </head>
 <body>
@@ -410,7 +411,7 @@ const queue=()=>ls.get("mw-queue",[]);
 const allLogs=()=>{const q=queue(),ids=new Set(q.map(x=>x.date+"-"+x.day));return logs.filter(l=>!ids.has(l.date+"-"+l.day)).concat(q)};
 const vis=()=>allLogs().filter(l=>isMe()?mine(l):!mine(l));
 
-const ef=(it,d)=>{const k=d?.swap?.[it.id];return k>=0&&it.alts?.[k]?{...it,...it.alts[k],id:it.id,type:it.type,sets:it.sets,wu:it.wu,alts:it.alts}:it};
+const ef=(it,d)=>{const k=d?.swap?.[it.id];return k>=0&&it.alts?.[k]?{...it,gif:undefined,...it.alts[k],id:it.id,type:it.type,sets:it.sets,wu:it.wu,alts:it.alts}:it};
 function lastFor(id,k){
   const rows=vis().filter(l=>l.sets&&l.sets[id]&&(l.date||"")<S.date&&(k===undefined||(l.swap?.[id]??-1)===k)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0));
   return rows[0]?.sets[id]||null;
@@ -485,12 +486,12 @@ function renderLog(){
   if(!p)return banner()+dateBar+`<div class="empty"><b>${dk()?"No workout planned for this day":"No workout on weekends"}</b>${dk()?(role==="coach"?"Add one from Edit plan.":"Ask your trainer to add one."):"Use the arrows or the calendar to pick a weekday."}</div>`;
   let h=banner()+dateBar+(d.fromLog?`<div class="banner">This workout was already saved. Change anything and tap Save workout to update it.</div>`:"");
   if(!isMe()&&p.note)h+=`<div class="card"><h3>Note from Evan</h3><p>${esc(p.note)}</p></div>`;
-  if(!isMe()&&S.date>"2026-12-16"&&!plan()?.noWarmup)h+=`<div class="card"><h3>Your warmup</h3><p class="hint">Make up your own warmup and write what you did, one thing per line.</p><textarea id="wu" placeholder="5 min easy row&#10;Arm circles&#10;10 bodyweight squats">${esc(d.wu||"")}</textarea></div>`;
+  if(!isMe()&&S.date>"2026-12-16"&&!plan()?.noWarmup)h+=`<div class="card"><h3>Your warmup</h3><p class="hint">Make up your own warmup and write what you did, one thing per line.</p><textarea id="wu" placeholder="5 min easy jog&#10;Arm circles&#10;10 bodyweight squats">${esc(d.wu||"")}</textarea></div>`;
   else if(p.warmup?.length)h+=`<div class="card warm"><h3>Warmup</h3><ul>${p.warmup.map((w,i)=>`<li class="${d.warm?.[i]?"on":""}"><button class="tick" data-w="${i}" aria-pressed="${!!d.warm?.[i]}" aria-label="Warmup step ${i+1} done">${CHECK}</button><span>${esc(w)}</span></li>`).join("")}</ul></div>`;
   let sec="";
   for(const it0 of p.items){const it=ef(it0,d);
     if(it.sec&&it.sec!==sec){sec=it.sec;h+=`<div class="sec">${esc(sec)}</div>`}
-    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} ${it.type==="circuit"?"round":"set"}${it.sets-1>1?"s":""}`:`${nSets(it)} ${it.type==="circuit"?"round":"set"}${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu===true?"checked":""}> Warmup set</label>`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div><div class="acts xs"><button class="btn ghost addset" data-xadd="${esc(it.id)}">Add ${it.type==="circuit"?"round":"set"}</button>${+(d.extra?.[it.id]||0)>0?`<button class="btn ghost addset" data-xdel="${esc(it.id)}">Remove last</button>`:""}</div></div>`;
+    h+=`<div class="card ex"><h3>${esc(it.n)}</h3>${it.type==="step"||it.type==="cardio"?`<div class="sub">${it.w?`<span>${esc(it.w)}</span>`:""}${it.t?`<span><b>${esc(it.t)}</b></span>`:""}</div>`:`<p class="hint" style="margin:6px 0 2px"><b>${esc([(hasWu(it)?`Warmup + ${it.sets-1} ${it.type==="circuit"?"round":"set"}${it.sets-1>1?"s":""}`:`${nSets(it)} ${it.type==="circuit"?"round":"set"}${nSets(it)>1?"s":""}`),it.t,it.w].filter(Boolean).join(" · "))}</b></p>`}${role==="coach"&&wuOn()&&!wuPast()?`<label class="wuchk"><input type="checkbox" data-wutog="${esc(it.id)}" ${it.wu===true?"checked":""}> Warmup set</label>`:""}${it.gif?`<img class="movegif" src="${esc(it.gif)}" alt="How to do ${esc(it.n)}" width="240" height="240" loading="lazy">`:""}${it.tip?`<details class="how"><summary>How to do it</summary><p>${esc(it.tip)}</p></details>`:""}${role==="coach"&&it.coach?`<details class="coachn" open><summary>Coach notes</summary>${it.coach.plan?`<div class="cplan"><b>How to run it</b><ol>${it.coach.plan.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${["watch","say","fix"].filter(k=>it.coach[k]).map(k=>`<p><b>${{watch:"Watch for",say:"Say",fix:"If it goes wrong"}[k]}:</b> ${esc(it.coach[k])}</p>`).join("")}</details>`:""}${restCtl(it.n)}<div class="grid">${rows(it,d)}</div><div class="acts xs"><button class="btn ghost addset" data-xadd="${esc(it.id)}">Add ${it.type==="circuit"?"round":"set"}</button>${+(d.extra?.[it.id]||0)>0?`<button class="btn ghost addset" data-xdel="${esc(it.id)}">Remove last</button>`:""}</div></div>`;
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
@@ -784,7 +785,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="48";
+const APPV="49";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
