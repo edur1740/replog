@@ -466,7 +466,7 @@ function renderMe(){
   h+=`<div class="acts" style="margin-bottom:10px"><button class="btn ghost" id="addex">Add exercise</button></div>`;
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything to remember next time?">${esc(d.notes)}</textarea>
-  <div class="acts"><button class="btn" id="save">Save workout</button><div class="acts2"><button class="btn ghost" id="copy">Copy results</button><button class="btn warn" id="clear">Clear entries</button></div></div></div>`;
+  <div class="acts"><button class="btn" id="save">Save workout</button><div class="acts2"><button class="btn ghost" id="copy">Copy results</button><button class="btn warn" id="clear">Clear entries</button>${d.fromLog&&role==="coach"?`<button class="btn warn" id="dellog">Delete workout</button>`:""}</div></div></div>`;
   return h}
 function renderLog(){
   if(isMe())return renderMe();
@@ -484,7 +484,7 @@ function renderLog(){
   }
   h+=`<div class="card"><h3>Finish up</h3><div class="feel" role="group" aria-label="How it felt">${["Easy","Medium","Hard"].map(f=>`<button data-feel="${f}" aria-pressed="${d.feel===f}">${f}</button>`).join("")}</div>
   <label class="lbl" for="notes">Notes</label><textarea id="notes" placeholder="Anything that felt off or too easy?">${esc(d.notes)}</textarea>
-  <div class="acts"><button class="btn" id="save">Save workout</button><div class="acts2"><button class="btn ghost" id="copy">Copy results</button><button class="btn warn" id="clear">Clear entries</button></div></div></div>`;
+  <div class="acts"><button class="btn" id="save">Save workout</button><div class="acts2"><button class="btn ghost" id="copy">Copy results</button><button class="btn warn" id="clear">Clear entries</button>${d.fromLog&&role==="coach"?`<button class="btn warn" id="dellog">Delete workout</button>`:""}</div></div></div>`;
   return h;
 }
 
@@ -693,6 +693,7 @@ $("main").addEventListener("click",async e=>{
   if(b.id==="copy"){try{await navigator.clipboard.writeText(summary(plan(),draft()));toast("Results copied. Paste them into a text.")}catch(err){toast("Copying is blocked here. Open the app in a browser tab and try again.")}return}
   if(b.id==="clear"){if(b.dataset.sure){delete S.draft[dkey()];keep();render();toast("Entries cleared")}else{b.dataset.sure=1;b.textContent="Tap again to clear";setTimeout(()=>{if(b.isConnected){b.textContent="Clear entries";delete b.dataset.sure}},3000)}return}
   if(b.id==="save"){await saveLog(b);return}
+  if(b.id==="dellog"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Delete workout"}},4000);return}await deleteLog(b);return}
   if(b.id==="signout"){ls.set("mw-code","");ls.set("mw-cache",null);code="";lock();return}
   if(S.mode==="edit"){const it=ed.items;
     if(b.dataset.mv!==undefined){const k=+b.dataset.mv,j=k+ +b.dataset.by;if(j>=0&&j<it.length){[it[k],it[j]]=[it[j],it[k]];render()}}
@@ -703,6 +704,14 @@ $("main").addEventListener("click",async e=>{
   }
 });
 
+async function deleteLog(b){
+  const l=allLogs().find(x=>x.date===S.date&&(isMe()?mine(x):x.day===dk()));if(!l){toast("Nothing saved for this day");return}
+  b.disabled=true;b.textContent="Deleting…";
+  try{await rpc("replog_delete_log",{code,log_id:`${l.date}-${l.day}`});
+    logs=logs.filter(x=>x!==l&&!(x.date===l.date&&x.day===l.day));ls.set("mw-queue",queue().filter(x=>!(x.date===l.date&&x.day===l.day)));ls.set("mw-cache",{role,plans,logs});
+    delete S.draft[dkey()];keep();render();toast("Workout deleted")}
+  catch(e){b.disabled=false;b.textContent="Delete workout";toast(e.status?"Couldn't delete: "+e.message:"No connection. Try again when you're online.")}
+}
 async function saveLog(b){
   if(isMe()){const d=draft();d.items=d.items.filter(i=>String(i.n).trim()||i.sets.some(x=>x.w||x.r));
     if(!d.items.some(i=>i.sets.some(x=>x.w||x.r))&&!d.notes){toast("Add at least one set before saving");return}
@@ -765,7 +774,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="46";
+const APPV="47";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
