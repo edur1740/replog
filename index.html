@@ -381,7 +381,7 @@ function nextMe(){const ls2=allLogs().filter(mine).filter(l=>(l.date||"")<S.date
 function meDay(){S.meDay=S.meDay||{};if(S.meDay[S.date])return S.meDay[S.date];const l=allLogs().find(x=>mine(x)&&x.date===S.date);const k=l&&(l.plan||l.day);return ME.includes(k)?k:nextMe()}
 const dk=()=>isMe()?"me":dayOf(S.date),ek=()=>isMe()?meDay():(dk()||"mon");
 const dkey=()=>isMe()?S.date+"|me|"+meDay():S.date;
-let S={date:localDate(),mode:"log",draft:{}};
+let S={date:localDate(),mode:new URLSearchParams(location.search).get("tab")==="form"?"form":"log",draft:{}};
 const SB="https://kmcfprhaooklpinrkyhk.supabase.co",KEY="sb_publishable_H2zP2ONfwY52utwBIp9Yog_DG2RYoRj";
 let plans=null,src="loading",logs=[],dbErr="",ed=null,pend=false,role=null,code=ls.get("mw-code","");
 async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -765,7 +765,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="45";
+const APPV="46";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
