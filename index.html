@@ -401,9 +401,9 @@ const keep=()=>{ls.set("mw-draft",S.draft);liveSend()};
 function liveSend(){if(role!=="athlete"||isMe()||S.date!==localDate()||!dk())return;clearTimeout(liveSend.h);liveSend.h=setTimeout(()=>{const d=S.draft[dkey()];if(!d)return;
   rpc("replog_save_live",{code,live_id:S.date+"-"+dk(),live:{sets:d.sets||{},wset:d.wset||{},swap:d.swap||{},feel:d.feel||"",notes:d.notes||""}}).catch(()=>{})},2000)}
 let liveAt={};
-async function livePull(){if(role!=="coach"||isMe()||S.mode!=="log"||S.date!==localDate()||!dk()||document.hidden||savedLog())return;
+async function livePull(){if(role!=="coach"||isMe()||S.mode!=="log"||S.date!==localDate()||!dk()||document.hidden)return;
   const id=S.date+"-"+dk();let d;try{d=await rpc("replog_get_live",{code,live_id:id})}catch(e){return}
-  if(!d||!(d._at>(liveAt[id]||0)))return;const first=!liveAt[id];liveAt[id]=d._at;
+  if(!d||!(d._at>(liveAt[id]||0))||(savedLog()?.at||0)>=d._at)return;const first=!liveAt[id];liveAt[id]=d._at;
   if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   S.draft[dkey()]={date:S.date,sets:d.sets||{},wset:d.wset||{},swap:d.swap||{},warm:{},feel:d.feel||"",notes:d.notes||"",live:d._at};ls.set("mw-draft",S.draft);render();if(!first)toast("Mason checked off a set")}
 setInterval(livePull,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)livePull()});
@@ -785,7 +785,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="49";
+const APPV="50";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
