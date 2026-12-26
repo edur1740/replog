@@ -400,13 +400,14 @@ const keep=()=>{ls.set("mw-draft",S.draft);liveSend()};
 // Live view: Mason's checks go up a couple of seconds after each tap; the coach's phone pulls them every 15 s.
 function liveSend(){if(role!=="athlete"||isMe()||S.date!==localDate()||!dk())return;clearTimeout(liveSend.h);liveSend.h=setTimeout(()=>{const d=S.draft[dkey()];if(!d)return;
   rpc("replog_save_live",{code,live_id:S.date+"-"+dk(),live:{sets:d.sets||{},wset:d.wset||{},swap:d.swap||{},feel:d.feel||"",notes:d.notes||""}}).catch(()=>{})},2000)}
-let liveAt={};
+let liveAt={},liveSeen=0;
+function liveTag(){if(role!=="coach"||isMe()||S.date!==localDate()||!dk())return"";const a=liveAt[S.date+"-"+dk()];if(!a)return liveSeen?" · Live":" · Live, waiting";const s=Math.max(0,Math.round((Date.now()-a)/1000));return" · Live, "+(s<60?s+"s":Math.round(s/60)+"m")+" ago"}
 async function livePull(){if(role!=="coach"||isMe()||S.mode!=="log"||S.date!==localDate()||!dk()||document.hidden)return;
-  const id=S.date+"-"+dk();let d;try{d=await rpc("replog_get_live",{code,live_id:id})}catch(e){return}
-  if(!d||!(d._at>(liveAt[id]||0))||(savedLog()?.at||0)>=d._at)return;const first=!liveAt[id];liveAt[id]=d._at;
-  if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const id=S.date+"-"+dk();let d;try{d=await rpc("replog_get_live",{code,live_id:id})}catch(e){toast("Live view: "+e.message);return}liveSeen=Date.now();
+  if(!d||!(d._at>(liveAt[id]||0))||(savedLog()?.at||0)>=d._at){renderProg();return}
+  if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const first=!liveAt[id];liveAt[id]=d._at;
   S.draft[dkey()]={date:S.date,sets:d.sets||{},wset:d.wset||{},swap:d.swap||{},warm:{},feel:d.feel||"",notes:d.notes||"",live:d._at};ls.set("mw-draft",S.draft);render();if(!first)toast("Mason checked off a set")}
-setInterval(livePull,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)livePull()});
+setInterval(livePull,15000);setInterval(()=>{if(liveAt[S.date+"-"+dk()])renderProg()},5000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)livePull()});
 const queue=()=>ls.get("mw-queue",[]);
 const allLogs=()=>{const q=queue(),ids=new Set(q.map(x=>x.date+"-"+x.day));return logs.filter(l=>!ids.has(l.date+"-"+l.day)).concat(q)};
 const vis=()=>allLogs().filter(l=>isMe()?mine(l):!mine(l));
@@ -427,7 +428,7 @@ function fmt(type,x){if(!x)return"";
 function counts(){if(isMe()){const d=draft();let t=0,c=0;d.items.forEach(i=>i.sets.forEach(x=>{t++;if(x.c)c++}));return[c,t]}const p=plan(),d=draft();if(!p)return[0,0];let t=0,c=0;for(const it of p.items){for(let i=0;i<tot(it,d);i++){t++;if(d.sets?.[it.id]?.[i]?.c)c++}}return[c,t]}
 function renderProg(){
   const show=!!(S.mode==="log"&&(isMe()?draft().items.length:plan()));$("prog").hidden=!show;if(!show)return;
-  const[c,t]=counts();$("fill").style.width=(t?c/t*100:0)+"%";$("progt").textContent=`${c} of ${t} sets done`;
+  const[c,t]=counts();$("fill").style.width=(t?c/t*100:0)+"%";$("progt").textContent=`${c} of ${t} sets done`+liveTag();
 }
 function weekOf(ds){const[y,m,d]=ds.split("-").map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return localDate(t)}
 function dateFor(k){const[y,m,d]=weekOf(S.date).split("-").map(Number);return localDate(new Date(y,m-1,d+DAYS.findIndex(x=>x[0]===k)))}
@@ -659,7 +660,7 @@ document.addEventListener("change",e=>{if(e.target.dataset?.wutog!==undefined){e
   if(e.target.dataset?.mg!==undefined){const it=draft().items[+e.target.dataset.mg],m=myMg(),k=mgKey(it.n);if(e.target.value)m[k]=e.target.value;else delete m[k];ls.set("mw-mg",m);render()}});
 addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.("main input,main textarea,main select"))render()},60));
 
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;ed=null;pend=false;document.activeElement?.blur?.();render();scrollTo(0,0)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;ed=null;pend=false;document.activeElement?.blur?.();render();scrollTo(0,0);livePull()});
 $("main").addEventListener("input",e=>{
   const t=e.target;
   if(S.mode==="log"&&isMe()){const d=draft();
@@ -785,12 +786,12 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="50";
+const APPV="51";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 $("rest").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.r==="skip")rest.stop();else rest.add(+b.dataset.r)});
-$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;who=b.dataset.who;ls.set("mw-who",who);ed=null;document.activeElement?.blur?.();render();scrollTo(0,0)});
+$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;who=b.dataset.who;ls.set("mw-who",who);ed=null;document.activeElement?.blur?.();render();scrollTo(0,0);livePull()});
 $("theme").addEventListener("click",()=>{const o=["auto","light","dark"],t=ls.get("mw-theme","auto");ls.set("mw-theme",o[(o.indexOf(t)+1)%3]);applyTheme()});
 applyTheme();
 function start(data){
