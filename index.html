@@ -610,7 +610,7 @@ function muscleMap(items){const src={},sc=musScore(items,src),mx=Math.max(0,...O
   <div class="mleg"><span>Not worked</span><i></i><span>Worked most</span></div>
   <div class="mtop3">${top.slice(0,3).map(([k,v])=>`<div><b class="num">${+v.toFixed(1)}</b><span>${MUS[k]}</span><small>${+v.toFixed(1)===1?"set":"sets"}</small></div>`).join("")}</div>
   <div class="mlist">${top.map(([k,v])=>`<div class="mrow"><div class="mh"><span>${MUS[k]}</span><b class="num">${+v.toFixed(1)} ${+v.toFixed(1)===1?"set":"sets"}</b></div><div class="mbar"><i style="width:${Math.round(100*v/mx)}%"></i></div><div class="msrc">${src[k].sort((a,b)=>b[1]-a[1]).map(([n,x,main])=>`${esc(n)} <b class="num">${+x.toFixed(2)}</b>${main?"":` (helper)`}`).join(" · ")}</div></div>`).join("")}</div><p class="hint" style="margin:6px 0 0">A full set counts when the muscle does the main work. Helper muscles count as part of a set.</p></div>`}
-function ups(){const u=exData().map(e=>({e,g:gainOf(e)})).filter(x=>x.g).sort((a,b)=>b.g.score-a.g.score).slice(0,6);
+function ups(){const u=exData().map(e=>({e,g:gainOf(e)})).filter(x=>x.g).sort((a,b)=>b.g.score-a.g.score);
   const t=isMe()?"Your progress":role==="coach"?"Mason's progress":"Your progress";
   return `<div class="card pcard"><h3>${t}</h3>${u.length?u.map(({e,g})=>`<div class="pr"><span>${esc(e.n)}</span><span class="ft num">${esc(g.from)} → ${esc(g.to)}</span><b class="num">${esc(g.gain)}</b></div>`).join(""):`<p class="hint" style="margin:6px 0 0">Nothing has gone up yet. Do an exercise twice and it shows here.</p>`}</div>`}
 function renderStats(){
@@ -786,7 +786,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="52";
+const APPV="53";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
