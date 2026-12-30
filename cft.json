@@ -1,0 +1,1365 @@
+{
+ "questions": [
+  {
+   "q": "Any injuries, pain, surgeries, or movements to avoid?",
+   "a": "None."
+  },
+  {
+   "q": "Best known lifts for back squat, deadlift, strict press, bench press and clean?",
+   "a": "Don't know. Closest numbers so far: goblet squat 12.5 lb x 15, bar RDL 30 lb x 12, kettlebell deadlift 20 lb x 12, dumbbell shoulder press 10 lb x 12 each hand, push-ups 17, 17, 10. Never done a clean or bench press."
+  },
+  {
+   "q": "Bodyweight, age and sex?",
+   "a": "About 97 lb, 14, male."
+  },
+  {
+   "q": "Used CrossFit-style movements before (barbell cycling, pull-ups, double-unders)?",
+   "a": "No."
+  },
+  {
+   "q": "Confirm or change the defaults.",
+   "a": "Saturdays only, 60 minutes. Home equipment: 20 lb bar loading to 85 lb, 10 and 20 lb kettlebells, dumbbells up to 12.5 lb, pull-up bar, treadmill, mat, exercise ball, couch. No rack, bench, box or rower. Beginner. Lives in RepLog as a new tab, CrossFit test."
+  }
+ ],
+ "safety": [
+  "Rep-max tests only: 5-rep max for bar lifts. Never a true 1-rep max.",
+  "Evan watches every test set from the side, close enough to help.",
+  "Form beats weight. A rep only counts if it looks like the warm-up reps.",
+  "End each test with 1 to 2 reps left in the tank. No grinding reps.",
+  "Go up in small jumps: 5 to 10 lb on squat and deadlift, 2.5 to 5 lb on press.",
+  "Clear the floor around the bar. Drop or set down the bar, never twist with it.",
+  "Rest at least 2 minutes between heavy attempts.",
+  "Drink water, eat a normal meal 1 to 3 hours before, and stop if dizzy."
+ ],
+ "stop_rules": [
+  "Any pain (sharp, or an ache or pinch, not just tired muscles): stop the set right away, switch to the swap for the rest of the day, and tell Evan. No lifting through an ache.",
+  "On test days, the first set where form breaks ends that test. The last clean set is the score.",
+  "Training days only: back rounds on a deadlift or squat: end the set, take 10 lb off, and do the next set slower, with a 2-second hold at the bottom of the squat or just below the knee on the deadlift.",
+  "Knees cave in on a squat: end the set, go back to the last weight, and push knees out over the toes.",
+  "Lower back arches on the press: end the set, squeeze glutes and stomach, take 5 lb off.",
+  "Hips sag on push-ups or plank: end the set there. On test day that's the score.",
+  "Bar speed slows a lot or a rep stalls: that set is the test. Record the last clean set.",
+  "Dizzy, sick, or out of breath for more than 2 minutes: stop the session and rest."
+ ],
+ "movement_notes": {
+  "Zercher squat": "Folded towel on the arms, chest tall, elbows up; set the bar down on the thighs between reps if it slips.",
+  "Goblet squat": "Hold the kettlebell at the chest, knees track over toes, heels stay down.",
+  "Barbell deadlift": "Bar over mid-foot, flat back, push the floor away; lower with control, no bouncing.",
+  "Kettlebell deadlift": "Bell between the feet, hips back, flat back, stand tall without leaning back.",
+  "Single-leg RDL": "Hold a wall or chair with the free hand for balance, hips stay level.",
+  "Strict press": "Squeeze glutes and stomach, press straight up past the face, no leg drive or back arch.",
+  "Dumbbell strict press": "Elbows slightly forward, press up together, don't lean back.",
+  "Muscle clean": "Bar stays close to the body, elbows go high then flip under; empty bar until it looks smooth.",
+  "Push-up": "Body in one straight line, chest to fist height, elbows about 45 degrees from the body.",
+  "Incline push-up": "Hands on the couch arm or seat, body straight; make sure the couch can't slide.",
+  "Strict pull-up": "Start from a dead hang, no kipping or swinging, lower all the way down.",
+  "Chin-up": "Palms facing you, same rules as the pull-up, full hang at the bottom.",
+  "Flexed-arm hang": "Use a sturdy chair under the bar, Evan holds it, to get the chin over the bar, then hold; step back onto the chair, don't drop.",
+  "Pull-up negative": "Use a sturdy chair under the bar, Evan holds it, to chin over bar, lower over 5 seconds, get back up on the chair; stop when the lower takes under 3 seconds.",
+  "Dead hang": "Shoulders slightly pulled down. When grip fails, step down onto the chair Evan holds; don't drop from height.",
+  "Air squat": "Hips back and down below the knees if comfortable, heels down, chest up.",
+  "Step-up": "Low stair only, whole foot on the step, drive through the heel.",
+  "Kettlebell swing": "Hinge at the hips, not a squat; the bell floats to chest height, arms stay loose.",
+  "Glute bridge": "Feet flat, push through the heels, squeeze at the top without arching the back.",
+  "Inchworm": "Walk the hands out slowly, bend the knees as much as needed.",
+  "Arm circles": "Small to big circles, both directions, no pain in the shoulder.",
+  "Plank": "Elbows under shoulders, body straight, stop when the hips sag.",
+  "Romanian deadlift (bar)": "Soft knees, push the hips back, bar slides down the thighs, flat back, stop at a hamstring stretch.",
+  "Dumbbell row": "One hand on the couch, flat back, pull the dumbbell to the hip.",
+  "Dumbbell press": "Same as dumbbell strict press, controlled lowering to the shoulders.",
+  "Treadmill jog": "Start slow, hold the rails only to get on and off, use the safety clip."
+ },
+ "swaps": [
+  {
+   "exercise": "Zercher squat",
+   "swap_equipment": "Goblet squat, 20 lb kettlebell, max reps",
+   "swap_pain": "Squat to the couch with the 10 lb kettlebell, slow"
+  },
+  {
+   "exercise": "Goblet squat",
+   "swap_equipment": "Goblet squat with a 12.5 lb dumbbell held by one end",
+   "swap_pain": "Air squat to the couch"
+  },
+  {
+   "exercise": "Barbell deadlift",
+   "swap_equipment": "Kettlebell deadlift, 20 lb, max reps",
+   "swap_pain": "Single-leg RDL with the 20 lb kettlebell, holding a chair"
+  },
+  {
+   "exercise": "Romanian deadlift (bar)",
+   "swap_equipment": "Dumbbell RDL, 12.5 lb each hand",
+   "swap_pain": "Glute bridge, 3 x 15"
+  },
+  {
+   "exercise": "Strict press",
+   "swap_equipment": "Dumbbell strict press, 12.5 lb each hand, max reps",
+   "swap_pain": "Dumbbell press with 5 lb, pain-free range only, or skip pressing that day"
+  },
+  {
+   "exercise": "Push-up",
+   "swap_equipment": "Incline push-ups, hands on the couch, max reps",
+   "swap_pain": "Knee push-ups"
+  },
+  {
+   "exercise": "Strict pull-up",
+   "swap_equipment": "Chin-ups, palms facing you, max reps",
+   "swap_pain": "Flexed-arm hang for seconds, or pull-up negatives"
+  },
+  {
+   "exercise": "Kettlebell swing",
+   "swap_equipment": "Kettlebell swing with the 10 lb kettlebell",
+   "swap_pain": "Glute bridge, 10 reps for each 10 swings"
+  },
+  {
+   "exercise": "Dumbbell row",
+   "swap_equipment": "Bent-over bar row, 30 to 40 lb",
+   "swap_pain": "Chest-supported row, lying face down on the exercise ball"
+  },
+  {
+   "exercise": "Saturday 8 benchmark",
+   "swap_equipment": "Kettlebell swings with the 10 lb kettlebell (write the bell weight with the score)",
+   "swap_pain": "Step-ups on a low stair for squats, incline push-ups on the couch"
+  }
+ ],
+ "standards": [
+  {
+   "lift": "Squat (Zercher)",
+   "unit": "x bodyweight",
+   "beginner": 0.75,
+   "intermediate": 1.25,
+   "advanced": 1.75,
+   "note": "Adult back squat ratios. A Zercher squat is usually about 15% lower than a back squat."
+  },
+  {
+   "lift": "Deadlift",
+   "unit": "x bodyweight",
+   "beginner": 1.0,
+   "intermediate": 1.5,
+   "advanced": 2.0,
+   "note": "Capped at 85 lb on his bar, which is about 0.9x his bodyweight."
+  },
+  {
+   "lift": "Strict press",
+   "unit": "x bodyweight",
+   "beginner": 0.4,
+   "intermediate": 0.6,
+   "advanced": 0.8,
+   "note": "Standing, no leg drive."
+  },
+  {
+   "lift": "Push-ups",
+   "unit": "reps in one set",
+   "beginner": 10,
+   "intermediate": 25,
+   "advanced": 40,
+   "note": "Chest to fist height, body straight."
+  },
+  {
+   "lift": "Strict pull-ups",
+   "unit": "reps in one set",
+   "beginner": 1,
+   "intermediate": 8,
+   "advanced": 15,
+   "note": "Dead hang to chin over bar, no kipping."
+  }
+ ],
+ "teen_note": "Mason is 14 and about 97 lb, and these ratios are for grown men. Teens his age are still growing and gain strength fast just from practice, so use the table only as a rough guide. The number that matters most is his own: compare his February 6 retest to his January 2 test.",
+ "how_to_read": [
+  "Divide each e1RM by bodyweight to get the ratio, then find the closest column in the table.",
+  "The lift with the lowest ratio, compared with the others, is the one to work on next.",
+  "For push-ups and pull-ups, compare reps straight to the table.",
+  "On the retest, any lift that went up 10% or more is a win. Smaller gains mean keep going with the same plan.",
+  "Saturday 8 score going up while the lifts stay the same means his fitness is improving faster than his strength."
+ ],
+ "general_warmup": {
+  "minutes": 10,
+  "steps": [
+   {
+    "move": "Easy treadmill jog",
+    "dose": "3 minutes",
+    "note": "Talking pace. Just get warm and a little sweaty."
+   },
+   {
+    "move": "Saturday 8 practice round",
+    "dose": "1 round: 5 air squats, 3 push-ups, 5 kettlebell swings with the 20 lb kettlebell (about 45 seconds)",
+    "note": "Learn the moves now so the benchmark starts fast."
+   },
+   {
+    "move": "Arm circles",
+    "dose": "10 forward, 10 backward (about 30 seconds)",
+    "note": "Start small, end big."
+   },
+   {
+    "move": "Leg swings",
+    "dose": "10 front-to-back and 10 side-to-side, each leg (about 1 minute)",
+    "note": "Hold the wall or the couch for balance."
+   },
+   {
+    "move": "World's greatest stretch",
+    "dose": "3 each side (about 1 minute)",
+    "note": "Big lunge, elbow down to the inside of the front foot, then reach that arm to the ceiling."
+   },
+   {
+    "move": "Glute bridges",
+    "dose": "1 set of 12 (about 45 seconds)",
+    "note": "Squeeze your butt hard at the top for 1 second."
+   },
+   {
+    "move": "Inchworm to push-up",
+    "dose": "5 reps (about 1 minute)",
+    "note": "Walk hands out to a plank, do 1 push-up, walk hands back to feet."
+   },
+   {
+    "move": "Slow bodyweight squats",
+    "dose": "1 set of 10 (about 45 seconds)",
+    "note": "3 seconds down, chest up, knees track over toes."
+   },
+   {
+    "move": "Scap pull-ups",
+    "dose": "1 set of 8 (about 30 seconds)",
+    "note": "Hang from the bar with straight arms and pull your shoulder blades down, then relax. Arms stay straight."
+   },
+   {
+    "move": "Dead hang",
+    "dose": "1 hang of 20 seconds (about 30 seconds)",
+    "note": "Grip and shoulders ready for the pull-up test."
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "zsq",
+   "name": "Zercher squat, 5-rep max",
+   "minutes": 10,
+   "setup": "Fold a towel over your forearms. Deadlift the bar to your hips, rest it on your thighs, bend your knees a little, and scoop it into the crooks of your elbows. Hands together in front of your chest, elbows pointing forward. Feet shoulder-width, toes turned out a little. To end a set, lower the bar back to your thighs, then to the floor.",
+   "ramp": [
+    {
+     "weight_or_dose": "Empty bar, 20 lb",
+     "reps": 8,
+     "rest": "45 seconds"
+    },
+    {
+     "weight_or_dose": "30 lb",
+     "reps": 3,
+     "rest": "45 seconds"
+    }
+   ],
+   "how_to_test": [
+    "First test set: 35 lb for 5 reps.",
+    "Each rep: take a big breath, brace your stomach, sit down between your heels until your hip crease is at or below your knees, then stand all the way up.",
+    "Keep your chest up and elbows up. The bar should not slide down your arms.",
+    "If all 5 reps were clean and you had 3 or more reps left, add weight (see jumps) and rest.",
+    "Evan watches every rep from the side. He calls the set if your back rounds or your knees cave in."
+   ],
+   "rest_between_attempts": "2 minutes",
+   "jumps": "Add 5 lb after an easy set. Add 2.5 lb after a set that was hard but clean.",
+   "stop": "Stop at the first set where form breaks, the last rep was a real grind, or you could not get all 5 reps. Up to 3 test attempts, no more. Your score is the heaviest clean set of 5.",
+   "record": "Heaviest clean weight x 5 reps, the estimated 1-rep max, and how the last rep felt.",
+   "lift_warmup": ""
+  },
+  {
+   "id": "dl",
+   "name": "Barbell deadlift, 5-rep max (85 lb limit)",
+   "minutes": 10,
+   "setup": "With small plates the bar sits low, so raise both ends on equal stacks (equal plate stacks only, never mats, which let the bar roll) until the bar is about mid-shin. Feet hip-width, bar over the middle of your feet. Grip just outside your legs, palms facing you.",
+   "ramp": [
+    {
+     "weight_or_dose": "Empty bar, 20 lb",
+     "reps": 8,
+     "rest": "45 seconds"
+    },
+    {
+     "weight_or_dose": "45 lb",
+     "reps": 3,
+     "rest": "45 seconds"
+    }
+   ],
+   "how_to_test": [
+    "First test set: 65 lb for 5 reps.",
+    "Each rep: push your hips back, flat back, chest up, squeeze the bar, take a breath and brace, then push the floor away until you stand tall.",
+    "Lower the bar by pushing your hips back first, keeping it close to your legs. Reset your breath on the floor between reps.",
+    "If all 5 reps were clean and fast, add weight and rest.",
+    "If 85 lb x 5 is easy, that counts as an attempt: rest 2 minutes, then do one set of as many clean reps as you can at 85 lb, stopping at 10. Use that set for the estimate."
+   ],
+   "rest_between_attempts": "2 minutes",
+   "jumps": "Up to 3 attempts, for example 65, then 75, then 85 lb. Make a smaller jump (5 lb) if the last set was hard but clean.",
+   "stop": "Stop when your back starts to round, the bar drifts away from your legs, the last rep was a grind, or after 3 attempts. Also stop at 85 lb, because that is all the bar holds.",
+   "record": "Heaviest clean weight and reps (5, or the 85 lb max-rep set up to 10), the estimated 1-rep max, and notes on your back position.",
+   "lift_warmup": ""
+  },
+  {
+   "id": "sp",
+   "name": "Strict press with the bar, 5-rep max",
+   "minutes": 9,
+   "setup": "Evan shows the muscle clean with the empty bar before Jan 2 so it isn't brand new today: deadlift it to the hips, jump the shoulders up, pull the elbows high, and flip them under so the bar lands on your front shoulders. Do 3 of those today. Feet hip-width, grip just outside your shoulders, elbows a little in front of the bar.",
+   "ramp": [
+    {
+     "weight_or_dose": "Empty bar, 20 lb",
+     "reps": 8,
+     "rest": "45 seconds"
+    },
+    {
+     "weight_or_dose": "22.5 lb",
+     "reps": 3,
+     "rest": "45 seconds"
+    }
+   ],
+   "how_to_test": [
+    "First test set: 25 lb for 5 reps.",
+    "Each rep: squeeze your butt and stomach, then press the bar straight up past your face, moving your head back a little. Finish with your arms locked out, the bar ends over your ears, and push your head through.",
+    "No leg drive and no leaning back. If your knees bend or your back arches, that rep does not count.",
+    "If all 5 reps were clean, add weight and rest."
+   ],
+   "rest_between_attempts": "2 minutes",
+   "jumps": "Add 5 lb after an easy set, 2.5 lb after a hard but clean set.",
+   "stop": "Stop when you cannot do 5 strict reps, your back arches, you need your legs to finish a rep, or after 3 attempts.",
+   "record": "Heaviest strict weight x 5 reps, the estimated 1-rep max, and whether any reps leaned back.",
+   "lift_warmup": ""
+  },
+  {
+   "id": "pu",
+   "name": "Push-up max, 1 set",
+   "minutes": 3,
+   "setup": "Hands just outside your shoulders. Body in a straight line from head to heels. Evan puts his fist or a rolled towel about 4 inches high under your chest. Your chest has to touch it for a rep to count.",
+   "ramp": [
+    {
+     "weight_or_dose": "Incline push-ups, hands on the couch",
+     "reps": 5,
+     "rest": "90 seconds"
+    }
+   ],
+   "how_to_test": [
+    "Do 1 set of as many push-ups as you can.",
+    "Each rep: chest down to Evan's fist or the towel, then press up until your arms are straight.",
+    "You may pause at the top in the plank, but not with your knees or stomach on the floor.",
+    "Evan counts out loud. The first rep where your hips sag or your chest does not reach the fist ends the set."
+   ],
+   "rest_between_attempts": "One attempt only. Rest 2 minutes before the pull-up test.",
+   "jumps": "None. It is one set.",
+   "stop": "The set ends at the first bad rep: hips sag, chest misses the fist or towel, or you rest on the floor.",
+   "record": "Number of clean reps.",
+   "lift_warmup": ""
+  },
+  {
+   "id": "pull",
+   "name": "Strict pull-up max, 1 set",
+   "minutes": 4,
+   "setup": "Overhand grip just outside your shoulders. Start from a dead hang with straight arms and feet off the floor.",
+   "ramp": [
+    {
+     "weight_or_dose": "Scap pull-ups",
+     "reps": 5,
+     "rest": "60 seconds"
+    }
+   ],
+   "how_to_test": [
+    "Do 1 set of as many strict pull-ups as you can: straight arms at the bottom, chin over the bar at the top.",
+    "No kicking and no swinging. Legs stay still.",
+    "If you get 0 reps, rest 1 minute and do the flexed-arm hang instead.",
+    "Flexed-arm hang: use a sturdy chair under the bar, Evan holds it, to get your chin over the bar, then hold as long as you can. The time stops when your chin drops below the bar. Step back down onto the chair, don't drop."
+   ],
+   "rest_between_attempts": "One attempt. If 0 reps, rest 1 minute before the hang. Go straight to the benchmark after.",
+   "jumps": "None.",
+   "stop": "The set ends when your chin does not reach the bar, or you have to kick to finish.",
+   "record": "Strict pull-up reps. If 0: flexed-arm hang seconds.",
+   "lift_warmup": ""
+  },
+  {
+   "id": "wod",
+   "name": "Benchmark: Saturday 8",
+   "minutes": 9,
+   "setup": "1 minute to set up: the 20 lb kettlebell on the mat, room for squats, a timer you can see. Evan counts rounds and calls out time every 2 minutes. (The practice round was in the warm-up.)",
+   "ramp": [],
+   "how_to_test": [
+    "Set an 8-minute timer. When it starts, do as many rounds as you can of:",
+    "10 air squats: hips below the knees, stand all the way up.",
+    "7 push-ups: chest to the fist. If your form breaks, switch to incline push-ups on the couch and tell Evan so he can write it down.",
+    "10 kettlebell swings with the 20 lb kettlebell: snap your hips, bell to chest height, arms relaxed.",
+    "Rest whenever you need to, but the clock keeps running.",
+    "When the timer ends, stop. Evan writes down full rounds plus the reps of the round you were in."
+   ],
+   "rest_between_attempts": "One attempt.",
+   "jumps": "None.",
+   "stop": "When the 8-minute timer ends.",
+   "record": "Score as rounds + reps, for example 4 rounds + 12 reps. One full round is 27 reps, so 4 + 12 = 120 total reps. Also note if push-ups were incline and from which round. If the 10 lb kettlebell was used, write the bell weight with the score.",
+   "lift_warmup": ""
+  }
+ ],
+ "e1rm": {
+  "formula": "weight x (1 + reps / 30)",
+  "worked_example": "Deadlift 65 lb for 5 reps. Step 1: reps / 30 = 5 / 30 = 0.1667. Step 2: 1 + 0.1667 = 1.1667. Step 3: 65 x 1.1667 = 75.8. Step 4: round to the nearest pound: about 76 lb estimated 1-rep max.",
+  "second_example": "Strict press 30 lb for 5 reps. Step 1: 5 / 30 = 0.1667. Step 2: 1 + 0.1667 = 1.1667. Step 3: 30 x 1.1667 = 35.0. Estimated 1-rep max: 35 lb.",
+  "limits": "Only use it for sets of 1 to 10 reps. It is an estimate, not a lift to try. Mason never attempts a true 1-rep max."
+ },
+ "cooldown": {
+  "minutes": 5,
+  "steps": [
+   {
+    "move": "Easy treadmill walk",
+    "dose": "2 minutes"
+   },
+   {
+    "move": "Standing hamstring stretch, foot on the couch",
+    "dose": "30 seconds each leg"
+   },
+   {
+    "move": "Couch quad stretch, back knee on the floor",
+    "dose": "30 seconds each leg"
+   },
+   {
+    "move": "Child's pose",
+    "dose": "30 seconds"
+   },
+   {
+    "move": "Doorway chest stretch",
+    "dose": "30 seconds"
+   }
+  ]
+ },
+ "test_day_timeline": [
+  {
+   "block": "General warm-up",
+   "minutes": 10
+  },
+  {
+   "block": "Zercher squat 5-rep max",
+   "minutes": 10
+  },
+  {
+   "block": "Deadlift 5-rep max",
+   "minutes": 10
+  },
+  {
+   "block": "Strict press 5-rep max",
+   "minutes": 9
+  },
+  {
+   "block": "Push-up max, then pull-up max (or hang)",
+   "minutes": 7
+  },
+  {
+   "block": "Saturday 8 benchmark",
+   "minutes": 9
+  },
+  {
+   "block": "Cool-down",
+   "minutes": 5
+  }
+ ],
+ "header": {
+  "goal": "Find out how strong Mason is, then build the tested lifts for 4 weeks and retest.",
+  "days": "1 day a week, Saturdays, 6 Saturdays (Jan 2 to Feb 6, 2027)",
+  "minutes": "60 minutes or less per session",
+  "equipment": "20 lb bar loading to 85 lb, 10 and 20 lb kettlebells, two 10 lb dumbbells, adjustable dumbbells up to 12.5 lb, pull-up bar, treadmill, yoga mat, exercise ball, couch, a sturdy chair. No rack, bench, box or rower.",
+  "experience": "Beginner, new to lifting since Dec 2026, age 14, coached in person by Evan"
+ },
+ "weeks": [
+  {
+   "week": 1,
+   "date": "2027-01-02",
+   "type": "test",
+   "focus": "Find a 5-rep max on the bar lifts, max push-ups and pull-ups, and the Saturday 8 score.",
+   "blocks": [
+    {
+     "name": "General warm-up",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "wu",
+       "name": "10-minute general warm-up",
+       "sets": 1,
+       "reps": "10 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Do the full routine from the warm-up section."
+      }
+     ]
+    },
+    {
+     "name": "Zercher squat test",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "zsq",
+       "name": "Zercher squat, 5-rep max",
+       "sets": "ramp-up sets, then up to 3 test attempts",
+       "reps": 5,
+       "load": "work up to a 5-rep max, start at the empty 20 lb bar",
+       "rest": "2 min between attempts, 3 attempts at most",
+       "note": "Follow the zsq test steps. Stop when form breaks or the 5th rep is a grind."
+      }
+     ]
+    },
+    {
+     "name": "Deadlift test",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "dl",
+       "name": "Barbell deadlift, 5-rep max",
+       "sets": "ramp-up sets, then up to 3 test attempts",
+       "reps": 5,
+       "load": "work up to a 5-rep max, 85 lb at most",
+       "rest": "2 min between attempts, 3 attempts at most",
+       "note": "If 85 x 5 is easy, one set of max clean reps at 85 lb, stop at 10."
+      }
+     ]
+    },
+    {
+     "name": "Strict press test",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "sp",
+       "name": "Strict press, 5-rep max",
+       "sets": "ramp-up sets, then up to 3 test attempts",
+       "reps": 5,
+       "load": "work up to a 5-rep max, start at the empty 20 lb bar",
+       "rest": "2 min between attempts, 3 attempts at most",
+       "note": "Muscle clean the bar to the shoulders first; no leg drive on the press."
+      }
+     ]
+    },
+    {
+     "name": "Push-up and pull-up tests",
+     "minutes": 7,
+     "items": [
+      {
+       "id": "pu",
+       "name": "Push-up max",
+       "sets": 1,
+       "reps": "max",
+       "load": "Bodyweight",
+       "rest": "2 min before the pull-up test",
+       "note": "Chest to Evan's fist or a rolled towel, body straight. Stop at the first bad rep."
+      },
+      {
+       "id": "pull",
+       "name": "Strict pull-up max",
+       "sets": 1,
+       "reps": "max",
+       "load": "Bodyweight",
+       "rest": "straight to the benchmark",
+       "note": "If 0: flexed-arm hang in seconds, getting up with a sturdy chair under the bar, Evan holds it."
+      }
+     ]
+    },
+    {
+     "name": "Benchmark: Saturday 8",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "wod",
+       "name": "Saturday 8: 8-minute AMRAP",
+       "sets": 1,
+       "reps": "10 air squats, 7 push-ups, 10 KB swings (20 lb), repeat for 8 min",
+       "load": "Bodyweight and 20 lb kettlebell",
+       "rest": "none during the 8 min",
+       "note": "1 min to set up, 8 min work. Score = rounds + reps. Write the bell weight with the score."
+      }
+     ]
+    },
+    {
+     "name": "Cool-down",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cd",
+       "name": "5-minute cool-down",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Easy walk, then the stretches from the cool-down section."
+      }
+     ]
+    }
+   ],
+   "total_minutes": 60,
+   "note": "Before Jan 2: Evan shows Mason the muscle clean with the empty bar once, so it isn't new on test day."
+  },
+  {
+   "week": 2,
+   "date": "2027-01-09",
+   "type": "train",
+   "focus": "Learn the groove: moderate weight, perfect reps.",
+   "blocks": [
+    {
+     "name": "General warm-up",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "wu",
+       "name": "10-minute general warm-up",
+       "sets": 1,
+       "reps": "10 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Do the full routine from the warm-up section."
+      }
+     ]
+    },
+    {
+     "name": "Zercher squat",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "zsq",
+       "name": "Zercher squat",
+       "sets": 3,
+       "reps": 6,
+       "pct": 0.7,
+       "load": "70% of e1RM",
+       "rest": "2 min",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Barbell deadlift",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "dl",
+       "name": "Barbell deadlift",
+       "sets": 3,
+       "reps": 6,
+       "pct": 0.7,
+       "load": "70% of e1RM",
+       "rest": "2 min",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Strict press",
+     "minutes": 8,
+     "items": [
+      {
+       "id": "sp",
+       "name": "Strict press",
+       "sets": 3,
+       "reps": 6,
+       "pct": 0.7,
+       "load": "70% of e1RM",
+       "rest": "90 s",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Push-ups and pull-ups",
+     "minutes": 7,
+     "items": [
+      {
+       "id": "pu",
+       "name": "Push-ups",
+       "sets": 3,
+       "reps": 9,
+       "pct_of_max": 0.5,
+       "load": "50% of your push-up max (start guess 17 = 9 reps)",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Body straight, chest to fist height. Swap to couch incline push-ups if form breaks."
+      },
+      {
+       "id": "pull",
+       "name": "Flexed-arm hang",
+       "sets": 3,
+       "reps": "50% of his week 1 hang (min 5 s)",
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Chin over the bar, shoulders down. Get up with a sturdy chair under the bar, Evan holds it. If he can do strict pull-ups now, do half his max instead.",
+       "pct_of_hang": 0.5
+      },
+      {
+       "id": "pull-neg",
+       "name": "Pull-up negatives",
+       "sets": 3,
+       "reps": 3,
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Use a sturdy chair under the bar, Evan holds it, to get to chin over bar, lower in 5 seconds to a dead hang."
+      }
+     ],
+     "note": "Circuit: 1 round = push-ups, then the hang, then the negatives, rest 60 s after the round."
+    },
+    {
+     "name": "Accessories",
+     "minutes": 6,
+     "items": [
+      {
+       "id": "rdl",
+       "name": "Romanian deadlift with the bar",
+       "sets": 2,
+       "reps": 10,
+       "load": "20 lb bar + 10 lb (30 lb)",
+       "rest": "60 s",
+       "note": "Hips back, flat back, bar slides down the thighs."
+      },
+      {
+       "id": "plank",
+       "name": "Plank",
+       "sets": 2,
+       "reps": "30 s",
+       "load": "Bodyweight",
+       "rest": "30 s",
+       "note": "Squeeze glutes, ribs down."
+      }
+     ]
+    },
+    {
+     "name": "Conditioning",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cond",
+       "name": "Treadmill intervals",
+       "sets": 5,
+       "reps": "30 s fast run / 30 s walk",
+       "load": "Treadmill",
+       "rest": "the walk is the rest",
+       "note": "5 rounds, 5 minutes."
+      }
+     ]
+    },
+    {
+     "name": "Cool-down",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cd",
+       "name": "5-minute cool-down",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Easy walk, then the stretches from the cool-down section."
+      }
+     ]
+    }
+   ],
+   "total_minutes": 60
+  },
+  {
+   "week": 3,
+   "date": "2027-01-16",
+   "type": "train",
+   "focus": "Heavier: drop to 5 reps, add weight.",
+   "blocks": [
+    {
+     "name": "General warm-up",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "wu",
+       "name": "10-minute general warm-up",
+       "sets": 1,
+       "reps": "10 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Do the full routine from the warm-up section."
+      }
+     ]
+    },
+    {
+     "name": "Zercher squat",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "zsq",
+       "name": "Zercher squat",
+       "sets": 3,
+       "reps": 5,
+       "pct": 0.75,
+       "load": "75% of e1RM",
+       "rest": "2 min",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Barbell deadlift",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "dl",
+       "name": "Barbell deadlift",
+       "sets": 3,
+       "reps": 5,
+       "pct": 0.75,
+       "load": "75% of e1RM",
+       "rest": "2 min",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Strict press",
+     "minutes": 8,
+     "items": [
+      {
+       "id": "sp",
+       "name": "Strict press",
+       "sets": 3,
+       "reps": 5,
+       "pct": 0.75,
+       "load": "75% of e1RM",
+       "rest": "90 s",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Push-ups and pull-ups",
+     "minutes": 7,
+     "items": [
+      {
+       "id": "pu",
+       "name": "Push-ups",
+       "sets": 3,
+       "reps": 10,
+       "pct_of_max": 0.6,
+       "load": "60% of your push-up max (start guess 17 = 10 reps)",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Body straight, chest to fist height. Swap to couch incline push-ups if form breaks."
+      },
+      {
+       "id": "pull",
+       "name": "Flexed-arm hang",
+       "sets": 3,
+       "reps": "65% of his week 1 hang (min 5 s)",
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Chin over the bar, shoulders down. Get up with a sturdy chair under the bar, Evan holds it. If he can do strict pull-ups now, do half his max instead.",
+       "pct_of_hang": 0.65
+      },
+      {
+       "id": "pull-neg",
+       "name": "Pull-up negatives",
+       "sets": 3,
+       "reps": 4,
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Use a sturdy chair under the bar, Evan holds it, to get to chin over bar, lower in 5 seconds to a dead hang."
+      }
+     ],
+     "note": "Circuit: 1 round = push-ups, then the hang, then the negatives, rest 60 s after the round."
+    },
+    {
+     "name": "Accessories",
+     "minutes": 6,
+     "items": [
+      {
+       "id": "dbrow",
+       "name": "Dumbbell row",
+       "sets": 2,
+       "reps": "10 each arm",
+       "load": "12.5 lb",
+       "rest": "45 s",
+       "note": "Hand on the couch, pull to the hip."
+      },
+      {
+       "id": "goblet",
+       "name": "Goblet squat",
+       "sets": 2,
+       "reps": 10,
+       "load": "20 lb kettlebell",
+       "rest": "60 s",
+       "note": "Chest up, sit between the heels."
+      }
+     ]
+    },
+    {
+     "name": "Conditioning",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cond",
+       "name": "5-minute AMRAP",
+       "sets": 1,
+       "reps": "5 min AMRAP: 5 air squats, 5 mountain climbers each leg, 5 jumping jacks",
+       "load": "Bodyweight",
+       "rest": "rest as needed",
+       "note": "Count rounds."
+      }
+     ]
+    },
+    {
+     "name": "Cool-down",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cd",
+       "name": "5-minute cool-down",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Easy walk, then the stretches from the cool-down section."
+      }
+     ]
+    }
+   ],
+   "total_minutes": 60
+  },
+  {
+   "week": 4,
+   "date": "2027-01-23",
+   "type": "train",
+   "focus": "Most work: 4 sets of 5.",
+   "blocks": [
+    {
+     "name": "General warm-up",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "wu",
+       "name": "10-minute general warm-up",
+       "sets": 1,
+       "reps": "10 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Do the full routine from the warm-up section."
+      }
+     ]
+    },
+    {
+     "name": "Zercher squat",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "zsq",
+       "name": "Zercher squat",
+       "sets": 4,
+       "reps": 5,
+       "pct": 0.775,
+       "load": "77.5% of e1RM",
+       "rest": "90 s",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Barbell deadlift",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "dl",
+       "name": "Barbell deadlift",
+       "sets": 4,
+       "reps": 5,
+       "pct": 0.775,
+       "load": "77.5% of e1RM",
+       "rest": "90 s",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Strict press",
+     "minutes": 8,
+     "items": [
+      {
+       "id": "sp",
+       "name": "Strict press",
+       "sets": 4,
+       "reps": 5,
+       "pct": 0.775,
+       "load": "77.5% of e1RM",
+       "rest": "90 s",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Push-ups and pull-ups",
+     "minutes": 7,
+     "items": [
+      {
+       "id": "pu",
+       "name": "Push-ups",
+       "sets": 3,
+       "reps": 11,
+       "pct_of_max": 0.65,
+       "load": "65% of your push-up max (start guess 17 = 11 reps)",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Body straight, chest to fist height. Swap to couch incline push-ups if form breaks."
+      },
+      {
+       "id": "pull",
+       "name": "Flexed-arm hang",
+       "sets": 3,
+       "reps": "80% of his week 1 hang (min 5 s)",
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Chin over the bar, shoulders down. Get up with a sturdy chair under the bar, Evan holds it. If he can do strict pull-ups now, do half his max instead.",
+       "pct_of_hang": 0.8
+      },
+      {
+       "id": "pull-neg",
+       "name": "Pull-up negatives",
+       "sets": 3,
+       "reps": 4,
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Use a sturdy chair under the bar, Evan holds it, to get to chin over bar, lower in 6 seconds to a dead hang."
+      }
+     ],
+     "note": "Circuit: 1 round = push-ups, then the hang, then the negatives, rest 60 s after the round."
+    },
+    {
+     "name": "Accessories",
+     "minutes": 6,
+     "items": [
+      {
+       "id": "swing",
+       "name": "Kettlebell swings",
+       "sets": 3,
+       "reps": 12,
+       "load": "20 lb kettlebell",
+       "rest": "45 s",
+       "note": "Hips snap, arms just guide the bell to chest height."
+      },
+      {
+       "id": "plank",
+       "name": "Plank",
+       "sets": 2,
+       "reps": "40 s",
+       "load": "Bodyweight",
+       "rest": "30 s",
+       "note": "Squeeze glutes, ribs down."
+      }
+     ]
+    },
+    {
+     "name": "Conditioning",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cond",
+       "name": "Treadmill intervals",
+       "sets": 4,
+       "reps": "45 s fast run / 30 s walk",
+       "load": "Treadmill",
+       "rest": "the walk is the rest",
+       "note": "4 rounds, about 5 minutes."
+      }
+     ]
+    },
+    {
+     "name": "Cool-down",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cd",
+       "name": "5-minute cool-down",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Easy walk, then the stretches from the cool-down section."
+      }
+     ]
+    }
+   ],
+   "total_minutes": 60
+  },
+  {
+   "week": 5,
+   "date": "2027-01-30",
+   "type": "train",
+   "focus": "Taper: heavy but short, so he is fresh for the retest.",
+   "blocks": [
+    {
+     "name": "General warm-up",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "wu",
+       "name": "10-minute general warm-up",
+       "sets": 1,
+       "reps": "10 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Do the full routine from the warm-up section."
+      }
+     ]
+    },
+    {
+     "name": "Zercher squat",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "zsq",
+       "name": "Zercher squat",
+       "sets": 3,
+       "reps": 3,
+       "pct": 0.825,
+       "load": "82.5% of e1RM",
+       "rest": "2 min",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Barbell deadlift",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "dl",
+       "name": "Barbell deadlift",
+       "sets": 3,
+       "reps": 3,
+       "pct": 0.825,
+       "load": "82.5% of e1RM",
+       "rest": "2 min",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Strict press",
+     "minutes": 8,
+     "items": [
+      {
+       "id": "sp",
+       "name": "Strict press",
+       "sets": 3,
+       "reps": 3,
+       "pct": 0.825,
+       "load": "82.5% of e1RM",
+       "rest": "90 s",
+       "note": "Ramp: empty bar x 5, then 60% of e1RM x 3, rest 60 s. Then the work sets."
+      }
+     ]
+    },
+    {
+     "name": "Push-ups and pull-ups",
+     "minutes": 8,
+     "items": [
+      {
+       "id": "pu",
+       "name": "Push-ups",
+       "sets": 2,
+       "reps": 9,
+       "pct_of_max": 0.5,
+       "load": "50% of your push-up max (start guess 17 = 9 reps)",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Body straight, chest to fist height. Swap to couch incline push-ups if form breaks."
+      },
+      {
+       "id": "pull",
+       "name": "Flexed-arm hang",
+       "sets": 2,
+       "reps": "65% of his week 1 hang (min 5 s)",
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Chin over the bar, shoulders down. Get up with a sturdy chair under the bar, Evan holds it. If he can do strict pull-ups now, do half his max instead.",
+       "pct_of_hang": 0.65
+      },
+      {
+       "id": "pull-neg",
+       "name": "Pull-up negatives",
+       "sets": 2,
+       "reps": 3,
+       "load": "Bodyweight",
+       "rest": "none inside the round, 60 s after the round",
+       "note": "Use a sturdy chair under the bar, Evan holds it, to get to chin over bar, lower in 5 seconds to a dead hang."
+      }
+     ],
+     "note": "Circuit: 1 round = push-ups, then the hang, then the negatives, rest 60 s after the round."
+    },
+    {
+     "name": "Accessories",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "rdl",
+       "name": "Romanian deadlift with the bar",
+       "sets": 2,
+       "reps": 8,
+       "load": "20 lb bar + 15 lb (35 lb)",
+       "rest": "60 s",
+       "note": "Hips back, flat back."
+      },
+      {
+       "id": "dbrow",
+       "name": "Dumbbell row",
+       "sets": 2,
+       "reps": "8 each arm",
+       "load": "12.5 lb",
+       "rest": "45 s",
+       "note": "Pull to the hip, no twisting."
+      }
+     ]
+    },
+    {
+     "name": "Conditioning",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cond",
+       "name": "Easy treadmill jog",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Treadmill",
+       "rest": "none",
+       "note": "Easy pace only, save energy for next week."
+      }
+     ]
+    },
+    {
+     "name": "Cool-down",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cd",
+       "name": "5-minute cool-down",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Easy walk, then the stretches from the cool-down section."
+      }
+     ]
+    }
+   ],
+   "total_minutes": 60
+  },
+  {
+   "week": 6,
+   "date": "2027-02-06",
+   "type": "retest",
+   "focus": "Find a 5-rep max on the bar lifts, max push-ups and pull-ups, and the Saturday 8 score. Compare every number with week 1.",
+   "blocks": [
+    {
+     "name": "General warm-up",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "wu",
+       "name": "10-minute general warm-up",
+       "sets": 1,
+       "reps": "10 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Do the full routine from the warm-up section."
+      }
+     ]
+    },
+    {
+     "name": "Zercher squat test",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "zsq",
+       "name": "Zercher squat, 5-rep max",
+       "sets": "ramp-up sets, then up to 3 test attempts",
+       "reps": 5,
+       "load": "work up to a 5-rep max, start at the empty 20 lb bar",
+       "rest": "2 min between attempts, 3 attempts at most",
+       "note": "Follow the zsq test steps. Stop when form breaks or the 5th rep is a grind."
+      }
+     ]
+    },
+    {
+     "name": "Deadlift test",
+     "minutes": 10,
+     "items": [
+      {
+       "id": "dl",
+       "name": "Barbell deadlift, 5-rep max",
+       "sets": "ramp-up sets, then up to 3 test attempts",
+       "reps": 5,
+       "load": "work up to a 5-rep max, 85 lb at most",
+       "rest": "2 min between attempts, 3 attempts at most",
+       "note": "If 85 x 5 is easy, one set of max clean reps at 85 lb, stop at 10."
+      }
+     ]
+    },
+    {
+     "name": "Strict press test",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "sp",
+       "name": "Strict press, 5-rep max",
+       "sets": "ramp-up sets, then up to 3 test attempts",
+       "reps": 5,
+       "load": "work up to a 5-rep max, start at the empty 20 lb bar",
+       "rest": "2 min between attempts, 3 attempts at most",
+       "note": "Muscle clean the bar to the shoulders first; no leg drive on the press."
+      }
+     ]
+    },
+    {
+     "name": "Push-up and pull-up tests",
+     "minutes": 7,
+     "items": [
+      {
+       "id": "pu",
+       "name": "Push-up max",
+       "sets": 1,
+       "reps": "max",
+       "load": "Bodyweight",
+       "rest": "2 min before the pull-up test",
+       "note": "Chest to Evan's fist or a rolled towel, body straight. Stop at the first bad rep."
+      },
+      {
+       "id": "pull",
+       "name": "Strict pull-up max",
+       "sets": 1,
+       "reps": "max",
+       "load": "Bodyweight",
+       "rest": "straight to the benchmark",
+       "note": "If 0: flexed-arm hang in seconds, getting up with a sturdy chair under the bar, Evan holds it."
+      }
+     ]
+    },
+    {
+     "name": "Benchmark: Saturday 8",
+     "minutes": 9,
+     "items": [
+      {
+       "id": "wod",
+       "name": "Saturday 8: 8-minute AMRAP",
+       "sets": 1,
+       "reps": "10 air squats, 7 push-ups, 10 KB swings (20 lb), repeat for 8 min",
+       "load": "Bodyweight and 20 lb kettlebell",
+       "rest": "none during the 8 min",
+       "note": "1 min to set up, 8 min work. Score = rounds + reps. Write the bell weight with the score."
+      }
+     ]
+    },
+    {
+     "name": "Cool-down",
+     "minutes": 5,
+     "items": [
+      {
+       "id": "cd",
+       "name": "5-minute cool-down",
+       "sets": 1,
+       "reps": "5 min",
+       "load": "Bodyweight",
+       "rest": "none",
+       "note": "Easy walk, then the stretches from the cool-down section."
+      }
+     ]
+    }
+   ],
+   "total_minutes": 60,
+   "note": "Same as week 1. Use the same order and rest so the scores compare."
+  }
+ ],
+ "progression_rules": [
+  "Training weights come from each lift's week 1 e1RM times that week's percent, rounded down to the nearest 2.5 lb. Until week 1 is done, use the starting guesses: Zercher squat 45 lb, deadlift 75 lb, strict press 35 lb.",
+  "Week to week on the bar lifts: week 2 3x6 at 70%, week 3 3x5 at 75%, week 4 4x5 at 77.5%, week 5 3x3 at 82.5% (taper), week 6 retest.",
+  "If every rep of every work set was clean, add 5 lb on Zercher squat and deadlift, or 2.5 lb on strict press, to that lift's next week only. The page doesn't add it: Evan adds it by hand.",
+  "If any work set had a bad rep (back rounds, knees cave, bar drifts forward, leg drive on the press), do not add weight. Repeat the same weight next week.",
+  "If he misses reps on a whole week, repeat that week's sets, reps and weights the next Saturday instead of moving on. Push the retest back one week if needed.",
+  "Deadlift cap: the bar only loads to 85 lb. If the percent gives more than 85 lb: use 85 lb, keep that week's sets, and add 1 rep per set for each earlier capped week (the week 5 taper stays 3x3 at 85 lb).",
+  "Push-ups: sets are a percent of his week 1 max (50%, 60%, 65%, then 50% in the taper week). If he has 17 max, that is 9, 10, 11, then 9 reps.",
+  "Pull-ups: hangs are 50%, 65%, 80%, then 65% of his week 1 hang time (at least 5 s); negatives go 3x3, 3x4, 3x4 (6-second lowers), then 2x3. If he can do 1 or more strict pull-ups at any point, swap the hang for sets of half his max (at least 1 rep).",
+  "Stop any set early if anything hurts (sharp pain or an ache, not just tired muscles), tell Evan, and switch to the swap."
+ ]
+}

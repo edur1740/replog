@@ -293,6 +293,7 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb
   <button data-m="log" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</button>
   <button data-m="hist" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
   <button data-m="form" aria-pressed="false" id="formtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3"/></svg>Form</button>
+  <button data-m="cft" aria-pressed="false" id="cfttab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>CrossFit test</button>
   <button data-m="edit" aria-pressed="false" id="edtab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit plan</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -651,9 +652,9 @@ function render(){
   if(a&&a.closest?.("main")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;renderTop();return}
   pend=false;renderTop();
   if(!plans)return;
-  if(S.mode==="form"&&isMe())S.mode="log";$("formtab").hidden=isMe();
+  if((S.mode==="form"||S.mode==="cft")&&isMe())S.mode="log";$("formtab").hidden=isMe();$("cfttab").hidden=isMe();
   document.body.classList.toggle("mev",isMe()&&S.mode==="log");
-  $("main").innerHTML=S.mode==="log"?(isMe()?gymPass():"")+ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:renderEdit();
+  $("main").innerHTML=S.mode==="log"?(isMe()?gymPass():"")+ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:S.mode==="cft"?`<iframe class="formf" src="cft.html" title="CrossFit test"></iframe>`:renderEdit();
 }
 async function toggleWu(id,on){const k=dk(),p=plans&&plans[k];if(!p)return;const it=p.items.find(x=>x.id===id);if(!it)return;const was=it.wu===true;if(was===on)return;
   const bak=JSON.stringify(p);it.wu=on;it.sets=Math.max(1,(it.sets||1)+(on?1:-1));p.updatedAt=Date.now();render();
@@ -788,7 +789,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="54";
+const APPV="55";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});

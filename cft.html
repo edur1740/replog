@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CrossFit test · RepLog</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f3f4f1;--card:#fff;--ink:#1b1f24;--mute:#5f6670;--line:#e2e4e0;--field:#f6f7f5;--acc:#2347c6;--acc2:#e8edff;--hot:#FFC93C;--done:#0e8366;--warn:#b42318}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111417;--card:#1a1e23;--ink:#eceff2;--mute:#a0a7b0;--line:#2a3037;--field:#14181c;--acc:#7d98ff;--acc2:#1c2440;--done:#38c9a0;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:0 0 120px}
+.hero{background:#2347c6;color:#fff;padding:22px 18px 20px}
+.hero .k{color:var(--hot);font-weight:800;font-size:13px;letter-spacing:.04em;margin:0 0 6px}
+.hero h1{font-size:30px;line-height:1.1;margin:0 0 10px}
+.hero dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
+.hero dt{color:#c9d4ff;font-weight:600}.hero dd{margin:0}
+.chips{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.chips a{flex:none;text-decoration:none;color:var(--ink);font-weight:650;font-size:14px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+section{padding:18px 16px 6px}
+h2{font-size:23px;margin:0 0 4px}
+.lede{color:var(--mute);margin:0 0 12px;font-size:15px}
+.wk{border-top:1px solid var(--line);padding:12px 0}
+.wk summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px}
+.wk summary::-webkit-details-marker{display:none}
+.wk .n{font-weight:800;font-size:28px;color:var(--acc);min-width:44px;font-variant-numeric:tabular-nums}
+.wk .t{font-weight:700;font-size:17px}.wk .s{color:var(--mute);font-size:14px;display:block;font-weight:500}
+.wk.now .n{color:#c2410c}
+.blk{margin:12px 0 0 54px}
+.blk h3{font-size:15px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.blk h3 small{color:var(--mute);font-weight:600}
+.it{padding:6px 0 8px;border-bottom:1px dashed var(--line)}
+.it:last-child{border-bottom:0}
+.it b{display:block}
+.it .rx{font-size:14px}.it .nt{color:var(--mute);font-size:13.5px}
+.ld{font-weight:800;color:var(--acc)}
+.test{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px;border-left:5px solid var(--acc)}
+.test h3{margin:0 0 2px;font-size:18px}
+.test .sub{color:var(--mute);font-size:14px;margin:0 0 8px}
+.test ol{margin:6px 0 8px;padding-left:20px;font-size:14.5px}
+.ramp{font-size:14px;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:3px;font-weight:600}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+input[type=number]{width:92px}
+.calc{font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
+.calc b{color:var(--acc);font-size:16px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.math{background:var(--acc2);border-radius:12px;padding:12px;font-variant-numeric:tabular-nums;font-size:15px}
+ul.plain{padding-left:20px;margin:6px 0}
+.you{font-weight:800}
+.lvl{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--acc2);color:var(--acc)}
+.err{color:var(--warn);font-weight:600}.ok{color:var(--done);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"><p style="padding:16px">Loading…</p></main>
+<script>
+const SB="https://kmcfprhaooklpinrkyhk.supabase.co",KEY="sb_publishable_H2zP2ONfwY52utwBIp9Yog_DG2RYoRj";
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const t=await r.text();if(!r.ok){let m="";try{m=JSON.parse(t).message||""}catch(e){}const e=new Error(m||"HTTP "+r.status);e.status=r.status;throw e}return t?JSON.parse(t):null}
+const today=(()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")})();
+const LIFTS={zsq:"Zercher squat",dl:"Deadlift",sp:"Strict press"},GUESS={zsq:45,dl:75,sp:35},PCTKEY={zsq:"zsq",dl:"dl",sp:"sp",rdl:"dl",squat:"zsq",press:"sp"};
+const e1=(w,r)=>w>0&&r>0&&r<=10?w*(1+r/30):null,down=x=>Math.floor(x/2.5)*2.5,fmt=x=>(Math.round(x*10)/10).toString();
+let P=null,code=ls.get("mw-code",""),role="",tests=[],bw=ls.get("cft-bw",97),msg="";
+
+function best(){const b={};for(const l of tests)for(const id in LIFTS){const t=l.tests?.[id];const v=t&&e1(+t.w,+t.r);if(v)b[id]=Math.round(v)}return b}
+function latest(){return [...tests].sort((a,b)=>a.date<b.date?1:-1)[0]}
+function newest(id,ok){return [...tests].sort((a,b)=>a.date<b.date?1:-1).map(l=>l.tests?.[id]).find(t=>t&&ok(t))}
+function first(id,ok){const w6=P?.weeks?.[5]?.date||"9999";return [...tests].filter(l=>l.date<w6).sort((a,b)=>a.date<b.date?1:-1).map(l=>l.tests?.[id]).find(t=>t&&ok(t))||newest(id,ok)}
+function maxes(){const m={...GUESS},src={};for(const id in LIFTS){const t=first(id,t=>e1(+t.w,+t.r));if(t){m[id]=Math.round(e1(+t.w,+t.r));src[id]="test"}else src[id]="guess"}return{m,src}}
+
+function itemHTML(it){const {m}=maxes(),k=PCTKEY[it.id];let load=esc(it.load||"");
+  let reps=it.reps;const pmax=+first("pu",t=>+t.r>0)?.r||17,hang=+first("pull",t=>+t.x>0)?.x||15;if(it.pct_of_hang){reps=Math.max(5,Math.round(it.pct_of_hang*hang))+" s";load=`${Math.round(it.pct_of_hang*100)}% of his ${hang}-second hang`}if(it.pct_of_max&&it.id==="pu"){reps=Math.max(1,Math.round(it.pct_of_max*pmax));load=`${Math.round(it.pct_of_max*100)}% of his ${pmax}-rep max`}
+  if(it.pct&&k){const raw=down(it.pct*m[k]),cap=k==="dl"&&raw>85;load=`<span class="ld">${fmt(cap?85:raw)} lb</span> <span class="nt">(${Math.round(it.pct*1000)/10}% of ${m[k]} lb${cap?"; the bar tops out at 85 lb, so add reps instead, see the 85 lb rule":""})</span>`}
+  return `<div class="it"><b>${esc(it.name)}</b><span class="rx">${esc([it.sets>1&&it.sets+" sets",reps].filter(Boolean).join(" × "))}${load?" · "+load:""}${it.rest?" · rest "+esc(it.rest):""}</span>${it.note?`<div class="nt">${esc(it.note)}</div>`:""}</div>`}
+function weeksHTML(){const cur=P.weeks.findIndex(w=>w.date>=today);
+  return P.weeks.map((w,i)=>`<details class="wk${i===cur?" now":""}" ${i===cur?"open":""}><summary><span class="n">W${w.week}</span><span><span class="t">${esc(w.focus)}</span><span class="s">${esc(fmtDate(w.date))} · ${w.type==="train"?"Training":w.type==="test"?"Test day":"Retest"} · ${w.blocks.reduce((a,b)=>a+(+b.minutes||0),0)} min</span></span></summary>
+  ${w.blocks.map(b=>`<div class="blk"><h3>${esc(b.name)}<small>${esc(b.minutes)} min</small></h3>${(b.items||[]).map(itemHTML).join("")}</div>`).join("")}</details>`).join("")}
+function fmtDate(d){const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}
+
+function testHTML(t){const saved=latestToday()?.tests?.[t.id]||{};const isLift=t.id in LIFTS;
+  const fields=isLift?`<label>Weight (lb)<input type="number" inputmode="decimal" step="2.5" data-t="${t.id}" data-f="w" value="${esc(saved.w||"")}"></label><label>Reps<input type="number" inputmode="numeric" data-t="${t.id}" data-f="r" value="${esc(saved.r||"")}"></label>`
+   :t.id==="wod"?`<label>Rounds<input type="number" inputmode="numeric" data-t="wod" data-f="r" value="${esc(saved.r||"")}"></label><label>Extra reps<input type="number" inputmode="numeric" data-t="wod" data-f="x" value="${esc(saved.x||"")}"></label>`
+   :t.id==="pull"?`<label>Pull-ups<input type="number" inputmode="numeric" data-t="pull" data-f="r" value="${esc(saved.r||"")}"></label><label>Hang (sec) if 0<input type="number" inputmode="numeric" data-t="pull" data-f="x" value="${esc(saved.x||"")}"></label>`
+   :`<label>Reps<input type="number" inputmode="numeric" data-t="${t.id}" data-f="r" value="${esc(saved.r||"")}"></label>`;
+  return `<div class="test" id="t-${t.id}"><h3>${esc(t.name)}</h3><p class="sub">${esc(t.minutes)} min · rest ${esc(t.rest_between_attempts||"")}</p>
+  <p class="nt" style="margin:0 0 6px;font-size:14px"><b>Warm-up:</b> ${esc(t.lift_warmup||"")}</p>
+  ${t.ramp?.length?`<div class="ramp"><b>Ramp-up:</b> ${t.ramp.map(r=>esc(`${r.weight_or_dose} × ${r.reps} (rest ${r.rest})`)).join(", ")}</div>`:""}
+  <ol>${(t.how_to_test||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+  <p style="font-size:14px;margin:4px 0"><b>Add:</b> ${esc(t.jumps||"")} <b>Stop:</b> ${esc(t.stop||"")}</p>
+  <div class="row">${fields}<label style="flex:1;min-width:140px">Notes<input data-t="${t.id}" data-f="n" value="${esc(saved.n||"")}"></label></div>
+  ${isLift?`<div class="calc" id="c-${t.id}"></div>`:""}</div>`}
+function latestToday(){return tests.find(l=>l.date===today)}
+function calc(id){const w=+document.querySelector(`[data-t="${id}"][data-f="w"]`)?.value,r=+document.querySelector(`[data-t="${id}"][data-f="r"]`)?.value,el=$("c-"+id);if(!el)return;
+  const v=e1(w,r);el.innerHTML=v?`Estimated 1-rep max: ${fmt(w)} × (1 + ${r} ÷ 30) = ${fmt(w)} × ${(1+r/30).toFixed(4)} = <b>${Math.round(v)} lb</b>`:r>10?`<span class="err">Over 10 reps the estimate isn't reliable. Add weight next time.</span>`:""}
+
+function resultsHTML(){const rows=[];for(const l of [...tests].sort((a,b)=>a.date<b.date?-1:1))for(const t of P.tests){const v=l.tests?.[t.id];if(!v||!(v.r||v.w||v.x))continue;
+  const est=t.id in LIFTS?e1(+v.w,+v.r):null;rows.push(`<tr><td class="num">${esc(fmtDate(l.date))}</td><td>${esc(t.name)}</td><td class="num">${t.id in LIFTS?esc(v.w)+" lb":t.id==="pull"&&!+v.r&&v.x?"hang":"–"}</td><td class="num">${t.id==="wod"?esc(v.r||0)+" rd + "+esc(v.x||0):t.id==="pull"&&!+v.r&&v.x?esc(v.x)+" s":esc(v.r)}</td><td class="num">${est?Math.round(est)+" lb":"–"}</td><td>${esc(v.n||"")}</td></tr>`)}
+  const empty=P.tests.map(t=>`<tr><td class="num">Jan 2</td><td>${esc(t.name)}</td><td></td><td></td><td></td><td></td></tr>`).join("");
+  return `<table><thead><tr><th>Date</th><th>Lift</th><th>Weight</th><th>Reps</th><th>Est. 1RM</th><th>Notes</th></tr></thead><tbody>${rows.join("")||empty}</tbody></table>`}
+
+function standardsHTML(){const {m,src}=maxes();const mine={squat:m.zsq,deadlift:m.dl,press:m.sp,"push-up":+newest("pu",t=>+t.r>0)?.r||null,"pull-up":newest("pull",t=>t.r!==undefined&&t.r!=="")?+newest("pull",t=>t.r!==undefined&&t.r!=="").r:null};
+  const keyOf=s=>{s=s.toLowerCase();return s.includes("squat")?"squat":s.includes("dead")?"deadlift":s.includes("press")?"press":s.includes("push")?"push-up":s.includes("pull")?"pull-up":""};
+  return `<div class="row" style="margin:0 0 10px"><label>Mason's bodyweight (lb)<input type="number" id="bw" value="${esc(bw)}"></label></div>
+  <table><thead><tr><th>Lift</th><th>Beginner</th><th>Intermediate</th><th>Advanced</th><th>Mason</th></tr></thead><tbody>${P.standards.map(s=>{const k=keyOf(s.lift),v=mine[k],isRatio=/bodyweight|x/i.test(s.unit);
+   const you=v==null||isNaN(v)?"–":isRatio?`${(v/bw).toFixed(2)}× <span class="nt">(${v} lb${["squat","deadlift","press"].includes(k)&&src[{squat:"zsq",deadlift:"dl",press:"sp"}[k]]==="guess"?", guess":""})</span>`:`${v}`;
+   return `<tr><td><b>${esc(s.lift)}</b><div class="nt">${esc(s.unit)}</div></td><td>${esc(s.beginner)}</td><td>${esc(s.intermediate)}</td><td>${esc(s.advanced)}</td><td class="you">${you}</td></tr>`}).join("")}</tbody></table>
+  <p class="lede" style="margin-top:10px">${esc(P.teen_note)}</p><ul class="plain">${P.how_to_read.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
+
+function render(){const h=P.header;
+  $("app").innerHTML=`<div class="hero"><p class="k">CROSSFIT TEST · 6 SATURDAYS</p><h1>How strong is Mason?</h1><dl><dt>Goal</dt><dd>${esc(h.goal)}</dd><dt>Days</dt><dd>${esc(h.days)}</dd><dt>Time</dt><dd>${esc(h.minutes)}</dd><dt>Gear</dt><dd>${esc(h.equipment)}</dd><dt>Level</dt><dd>${esc(h.experience)}</dd></dl></div>
+  <nav class="chips"><a href="#plan">6-week plan</a><a href="#test">Test day</a><a href="#res">Results</a><a href="#std">Where he stands</a><a href="#swap">Swaps</a><a href="#safe">Safety</a></nav>
+  <section id="plan"><h2>6-week plan</h2><p class="lede">Training weights fill in from his test day numbers. Until then they use starting guesses (squat ${GUESS.zsq}, deadlift ${GUESS.dl}, press ${GUESS.sp} lb).</p>${weeksHTML()}
+  <h3 style="font-size:16px;margin:14px 0 4px">How it moves up</h3><ul class="plain">${P.progression_rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></section>
+  <section id="test"><h2>Test day</h2><p class="lede">Do the 10-minute warm-up first, then the tests in this order. Fill in each one as you go and tap Save.</p>
+  <div class="test" style="border-left-color:var(--hot)"><h3>10-minute warm-up</h3><ol>${P.general_warmup.steps.map(s=>`<li><b>${esc(s.move)}</b>: ${esc(s.dose)}${s.note?` <span class="nt">${esc(s.note)}</span>`:""}</li>`).join("")}</ol></div>
+  ${P.tests.map(testHTML).join("")}
+  <div class="test" style="border-left-color:var(--hot)"><h3>5-minute cool-down</h3><ol>${P.cooldown.steps.map(s=>`<li><b>${esc(s.move)}</b>: ${esc(s.dose)}</li>`).join("")}</ol></div>
+  <button class="btn" id="save">Save test results for ${esc(fmtDate(today))}</button><p id="msg" aria-live="polite">${msg}</p>
+  <h3 style="font-size:16px;margin:14px 0 4px">How the 1-rep max estimate works</h3><div class="math"><b>${esc(P.e1rm.formula)}</b><br>${esc(P.e1rm.worked_example)}<br>${esc(P.e1rm.second_example)}<br><span class="nt">${esc(P.e1rm.limits)}</span></div></section>
+  <section id="res"><h2>Results</h2><p class="lede">Every saved test, oldest first.</p>${resultsHTML()}</section>
+  <section id="std"><h2>Where he stands</h2>${standardsHTML()}</section>
+  <section id="swap"><h2>Swaps</h2><table><thead><tr><th>Exercise</th><th>No equipment</th><th>If it hurts</th></tr></thead><tbody>${P.swaps.map(s=>`<tr><td><b>${esc(s.exercise)}</b></td><td>${esc(s.swap_equipment)}</td><td>${esc(s.swap_pain)}</td></tr>`).join("")}</tbody></table></section>
+  <section id="safe"><h2>Safety</h2><ul class="plain">${P.safety.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3 style="font-size:16px;margin:12px 0 4px">Stop and change it</h3><ul class="plain">${P.stop_rules.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <h3 style="font-size:16px;margin:12px 0 4px">Every move</h3><table><tbody>${Object.entries(P.movement_notes).map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></section>`;
+  for(const id in LIFTS)calc(id);
+}
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="bw"){bw=+t.value||97;ls.set("cft-bw",bw);const s=$("std");s.innerHTML=`<h2>Where he stands</h2>`+standardsHTML();const b=$("bw");b.focus();b.setSelectionRange?.(9,9);return}if(t.dataset.t)calc(t.dataset.t)});
+document.addEventListener("click",async e=>{if(e.target.id!=="save")return;const b=e.target,o={};
+  document.querySelectorAll("[data-t]").forEach(i=>{if(i.value!==""){(o[i.dataset.t]=o[i.dataset.t]||{})[i.dataset.f]=i.value}});
+  if(!Object.keys(o).length){$("msg").innerHTML=`<span class="err">Fill in at least one test first.</span>`;return}
+  const text="CrossFit test, "+fmtDate(today)+"\n"+P.tests.filter(t=>o[t.id]).map(t=>{const v=o[t.id];return t.name+": "+(t.id in LIFTS?`${v.w||"?"} lb × ${v.r||"?"}${e1(+v.w,+v.r)?` (est. 1RM ${Math.round(e1(+v.w,+v.r))} lb)`:""}`:t.id==="wod"?`${v.r||0} rounds + ${v.x||0} reps`:t.id==="pull"&&!+v.r&&v.x?`0, hang ${v.x}s`:`${v.r} reps`)+(v.n?" · "+v.n:"")}).join("\n");
+  const log={day:"cft",date:today,title:"CrossFit test",tests:o,text,at:Date.now()};b.disabled=true;b.textContent="Saving…";
+  try{await rpc("replog_save_log",{code,log_id:today+"-cft",log});tests=tests.filter(l=>l.date!==today).concat([log]);msg=`<span class="ok">Saved.</span>`;render();location.hash="res"}
+  catch(err){b.disabled=false;b.textContent="Save test results";$("msg").innerHTML=`<span class="err">${err.status?"Couldn't save: "+esc(err.message):"No connection. Try again when you're online."}</span>`}});
+async function load(){
+  try{P=await (await fetch("cft.json",{cache:"no-cache"})).json()}catch(e){$("app").innerHTML=`<p class="err" style="padding:16px">Couldn't load the program. Reload the page.</p>`;return}
+  if(!code){$("app").innerHTML=`<p style="padding:16px">Open RepLog and enter your passcode first.</p>`;return}
+  try{const d=await rpc("replog_load",{code});role=d.role;tests=(d.logs||[]).filter(l=>l.day==="cft")}catch(e){$("app").innerHTML=`<p class="err" style="padding:16px">Couldn't load. Check your internet and reload.</p>`;return}
+  render()}
+load();
+</script>
+</body>
+</html>
