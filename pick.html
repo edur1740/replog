@@ -44,6 +44,21 @@ textarea{min-height:70px;resize:vertical}
 .coach .q{white-space:pre-wrap;color:var(--mute);margin:4px 0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="plates">
+:root{--bg:#E7E8E3;--card:#fff;--ink:#111315;--mute:#565B63;--line:#D5D7D1;--field:#F1F2EE;--acc:#111315;--acc2:#F1F2EE}
+@media (prefers-color-scheme:dark){:root{--bg:#111214;--card:#1B1D20;--ink:#F1F1EE;--mute:#A2A7AE;--line:#2C2F33;--field:#15171A;--acc:#F1F1EE;--acc2:#1B1D20}}
+body{font-family:Barlow,system-ui,sans-serif}
+h1,h2,h3,.n,.calc b,td.num,input[type=number],.btn{font-family:"Barlow Condensed",system-ui,sans-serif;letter-spacing:0}
+.day,.test,.opt,.coach,.chips a{border:0!important;border-radius:8px}
+.test{border-left:6px solid #C8102E!important}
+#t-dl{border-left-color:#1F4FBF!important}#t-sp{border-left-color:#E0B000!important}#t-pu{border-left-color:#1E8E3E!important}#t-pull{border-left-color:#C8102E!important}#t-wod{border-left-color:#1F4FBF!important}
+.hero{background:#111315}.hero .k{color:#FF4D5E}.hero h1{font-size:40px}
+.wk .n{font-size:34px;color:#C8102E}.wk:nth-of-type(2) .n{color:#1F4FBF}.wk:nth-of-type(3) .n{color:#E0B000}.wk:nth-of-type(4) .n{color:#1E8E3E}
+.btn{background:var(--ink);color:var(--bg);font-size:20px}
+.opt:has(input:checked){box-shadow:inset 4px 0 0 #C8102E}
+.math{background:var(--card)}
+</style>
 </head>
 <body>
 <main id="app"><header><img src="icon-192.png" alt=""><b>RepLog</b></header><p>Loading…</p></main>

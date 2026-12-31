@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="application-name" content="RepLog"><meta name="apple-mobile-web-app-title" content="RepLog">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f3f4f1;--card:#fff;--ink:#1b1f24;--mute:#69707a;--line:#e2e4e0;--field:#f6f7f5;--acc:#2347c6;--accInk:#fff;--done:#0e8366;--doneBg:#e3f4ee;--warn:#b42318;--mid:#9a6700}
 @media (prefers-color-scheme:dark){:root:not([data-rl=light]):not([data-theme=light]){color-scheme:dark;--bg:#111417;--card:#1a1e23;--ink:#eceff2;--mute:#959ca6;--line:#2a3037;--field:#14181c;--acc:#6d8cff;--accInk:#fff;--done:#38c9a0;--doneBg:#163129;--warn:#ff7b6e;--mid:#e3b341}}
@@ -652,9 +652,9 @@ function render(){
   if(a&&a.closest?.("main")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pend=true;renderTop();return}
   pend=false;renderTop();
   if(!plans)return;
-  if((S.mode==="form"||S.mode==="cft")&&isMe())S.mode="log";$("formtab").hidden=isMe();$("cfttab").hidden=isMe();
+  if(S.mode==="form"&&isMe())S.mode="log";$("formtab").hidden=isMe();
   document.body.classList.toggle("mev",isMe()&&S.mode==="log");
-  $("main").innerHTML=S.mode==="log"?(isMe()?gymPass():"")+ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:S.mode==="cft"?`<iframe class="formf" src="cft.html" title="CrossFit test"></iframe>`:renderEdit();
+  $("main").innerHTML=S.mode==="log"?(isMe()?gymPass():"")+ups()+renderLog():S.mode==="hist"?renderHist():S.mode==="form"?`<iframe class="formf" src="pick.html" title="Pick your exercises"></iframe>`:S.mode==="cft"?`<iframe class="formf" src="cft.html" title="CrossFit test"></iframe>`:renderEdit();document.querySelectorAll("#main .card.ex").forEach((c,k)=>c.dataset.p=k%4);
 }
 async function toggleWu(id,on){const k=dk(),p=plans&&plans[k];if(!p)return;const it=p.items.find(x=>x.id===id);if(!it)return;const was=it.wu===true;if(was===on)return;
   const bak=JSON.stringify(p);it.wu=on;it.sets=Math.max(1,(it.sets||1)+(on?1:-1));p.updatedAt=Date.now();render();
@@ -789,7 +789,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="55";
+const APPV="56";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
@@ -826,5 +826,29 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))</script>
+<style id="plates">
+/* Bumper plates look: concrete ground, flat slabs, each exercise color-coded like gym plates */
+:root{--bg:#E7E8E3;--card:#fff;--ink:#111315;--mute:#565B63;--line:#D5D7D1;--field:#F1F2EE;--acc:#111315;--accInk:#F1F2EE;--p0:#C8102E;--p1:#1F4FBF;--p2:#E0B000;--p3:#1E8E3E;--pi2:#111315}
+@media (prefers-color-scheme:dark){:root:not([data-rl=light]):not([data-theme=light]){--bg:#111214;--card:#1B1D20;--ink:#F1F1EE;--mute:#A2A7AE;--line:#2C2F33;--field:#15171A;--acc:#F1F1EE;--accInk:#111214;--p0:#FF4D5E;--p1:#5B86FF;--p2:#FFD23F;--p3:#3CC46A}}
+:root[data-theme=dark]:not([data-rl=light]),:root[data-rl=dark]{--bg:#111214;--card:#1B1D20;--ink:#F1F1EE;--mute:#A2A7AE;--line:#2C2F33;--field:#15171A;--acc:#F1F1EE;--accInk:#111214;--p0:#FF4D5E;--p1:#5B86FF;--p2:#FFD23F;--p3:#3CC46A}
+body{font-family:Barlow,Archivo,system-ui,sans-serif}
+h1,h2,h3,.num,.brand h1,#me-title,.prog,.rt,#rt,input[type=number],input[inputmode]{font-family:"Barlow Condensed",Archivo,system-ui,sans-serif;font-variation-settings:normal;letter-spacing:0}
+h2,h3{font-weight:800}
+.card{border:0!important;border-radius:8px;box-shadow:none}
+.card.ex{--p:var(--p0);border-left:6px solid var(--p)!important;padding-left:14px}
+.card.ex[data-p="1"]{--p:var(--p1)}.card.ex[data-p="2"]{--p:var(--p2)}.card.ex[data-p="3"]{--p:var(--p3)}
+.card.ex h3{font-size:22px}
+.card.ex input[type=checkbox]{accent-color:var(--p);width:24px;height:24px}
+.card.ex input[type=number],.card.ex input[inputmode]{font-size:22px;font-weight:700;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent}
+.card.ex input:focus{border-bottom-color:var(--p)}
+.btn{border-radius:14px}
+.btn.ghost,.btn.warn{border:0!important;background:none;text-decoration:underline;text-underline-offset:3px}
+.prog .track{height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--line) 0 14px,transparent 14px 17px)}
+.prog .fill{background:var(--p0)}
+nav.tabs,.tabs{background:#111315!important;border-top:0!important}
+nav.tabs button{color:#A9AEB5!important;border-radius:0!important;border-top:3px solid transparent!important;background:none!important}
+nav.tabs button[aria-pressed=true]{color:#fff!important;border-top-color:#FF4D5E!important}
+.mtop span,.wuchk,.swap button{border-radius:6px}
+</style>
 </body>
 </html>
