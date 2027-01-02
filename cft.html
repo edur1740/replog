@@ -160,7 +160,7 @@ function first(id,ok){const w6=P?.weeks?.[5]?.date||"9999";return [...tests].fil
 function maxes(){const m={...GUESS},src={};for(const id in LIFTS){const t=first(id,t=>e1(+t.w,+t.r));if(t){m[id]=Math.round(e1(+t.w,+t.r));src[id]="test"}else src[id]="guess"}return{m,src}}
 
 function itemHTML(it){const {m}=maxes(),k=PCTKEY[it.id];let load=esc(it.load||"");
-  let reps=it.reps;const pmax=+first("pu",t=>+t.r>0)?.r||17,hang=+first("pull",t=>+t.x>0)?.x||15;if(it.pct_of_hang){reps=Math.max(5,Math.round(it.pct_of_hang*hang))+" s";load=`${Math.round(it.pct_of_hang*100)}% of his ${hang}-second hang`}if(it.pct_of_max&&it.id==="pu"){reps=Math.max(1,Math.round(it.pct_of_max*pmax));load=`${Math.round(it.pct_of_max*100)}% of his ${pmax}-rep max`}
+  let reps=it.reps;const pmax=+first("pu",t=>+t.r>0)?.r||17,hang=+first("pull",t=>+t.x>0)?.x||15;if(it.pct_of_hang){reps=Math.max(5,Math.round(it.pct_of_hang*hang))+" s";load=`${Math.round(it.pct_of_hang*100)}% of ${Y('his','your')} ${hang}-second hang`}if(it.pct_of_max&&it.id==="pu"){reps=Math.max(1,Math.round(it.pct_of_max*pmax));load=`${Math.round(it.pct_of_max*100)}% of ${Y('his','your')} ${pmax}-rep max`}
   if(it.pct&&k){const raw=down(it.pct*m[k]),cap=k==="dl"&&raw>85;load=`<span class="ld">${fmt(cap?85:raw)} lb</span> <span class="nt">(${Math.round(it.pct*1000)/10}% of ${m[k]} lb${cap?"; the bar tops out at 85 lb, so add reps instead, see the 85 lb rule":""})</span>`}
   return `<div class="it"><b>${esc(it.name)}</b><span class="rx">${esc([it.sets>1&&it.sets+" sets",reps].filter(Boolean).join(" × "))}${load?", "+load:""}${it.rest?", rest "+esc(it.rest):""}</span>${it.note?`<div class="nt">${esc(it.note)}</div>`:""}</div>`}
 function weeksHTML(){const cur=P.weeks.findIndex(w=>w.date>=today);
@@ -191,21 +191,22 @@ function resultsHTML(){const rows=[];for(const l of [...tests].sort((a,b)=>a.dat
 
 function standardsHTML(){const {m,src}=maxes();const mine={squat:m.zsq,deadlift:m.dl,press:m.sp,"push-up":+newest("pu",t=>+t.r>0)?.r||null,"pull-up":newest("pull",t=>t.r!==undefined&&t.r!=="")?+newest("pull",t=>t.r!==undefined&&t.r!=="").r:null};
   const keyOf=s=>{s=s.toLowerCase();return s.includes("squat")?"squat":s.includes("dead")?"deadlift":s.includes("press")?"press":s.includes("push")?"push-up":s.includes("pull")?"pull-up":""};
-  return `<div class="row" style="margin:0 0 10px"><label>Mason's bodyweight (lb)<input type="number" id="bw" value="${esc(bw)}"></label></div>
-  <table><thead><tr><th>Lift</th><th>Beginner</th><th>Intermediate</th><th>Advanced</th><th>Mason</th></tr></thead><tbody>${P.standards.map(s=>{const k=keyOf(s.lift),v=mine[k],isRatio=/bodyweight|x/i.test(s.unit);
+  return `<div class="row" style="margin:0 0 10px"><label>${Y("Mason's","Your")} bodyweight (lb)<input type="number" id="bw" value="${esc(bw)}"></label></div>
+  <table><thead><tr><th>Lift</th><th>Beginner</th><th>Intermediate</th><th>Advanced</th><th>${Y('Mason','You')}</th></tr></thead><tbody>${P.standards.map(s=>{const k=keyOf(s.lift),v=mine[k],isRatio=/bodyweight|x/i.test(s.unit);
    const you=v==null||isNaN(v)?"–":isRatio?`${(v/bw).toFixed(2)}× <span class="nt">(${v} lb${["squat","deadlift","press"].includes(k)&&src[{squat:"zsq",deadlift:"dl",press:"sp"}[k]]==="guess"?", guess":""})</span>`:`${v}`;
    return `<tr><td><b>${esc(s.lift)}</b><div class="nt">${esc(s.unit)}</div></td><td>${esc(s.beginner)}</td><td>${esc(s.intermediate)}</td><td>${esc(s.advanced)}</td><td class="you">${you}</td></tr>`}).join("")}</tbody></table>
   <p class="lede" style="margin-top:10px">${esc(P.teen_note)}</p><ul class="plain">${P.how_to_read.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
 
+const Y=(c,a)=>role==="coach"?c:a;
 function startHTML(){const i=P.weeks.findIndex(w=>w.date>=today),w=P.weeks[i];
   const kind=x=>x.type==="train"?"Training":x.type==="test"?"Test day":"Retest";
-  const now=!w?`All 6 Saturdays are done. Open Results to see how much he went up from Jan 2 to Feb 6.`:w.date===today?(w.type==="train"?`It's week ${w.week}, a training day. Tap Open week ${w.week}, do the moves top to bottom, then log it like a normal workout.`:`It's ${w.type==="test"?"test day":"retest day"}. Tap Start the test, do the 10-minute warm-up, then each test in order. Type in what he did and tap Save at the bottom.`):`Nothing to do today. Next Saturday is week ${w.week}, ${fmtDate(w.date)}: ${kind(w).toLowerCase()}.`;
+  const now=!w?`All 6 Saturdays are done. Open Results to see how much ${Y('he','you')} went up from Jan 2 to Feb 6.`:w.date===today?(w.type==="train"?`It's week ${w.week}, a training day. Tap Open week ${w.week}, do the moves top to bottom, then log it like a normal workout.`:`It's ${w.type==="test"?"test day":"retest day"}. Tap Start the test, do the 10-minute warm-up, then each test in order. Type in what ${Y('he','you')} did and tap Save at the bottom.`):`Nothing to do today. Next Saturday is week ${w.week}, ${fmtDate(w.date)}: ${kind(w).toLowerCase()}.`;
   const go=w&&w.date===today?(w.type==="train"?`<a class="btn" href="#plan">Open week ${w.week}</a>`:`<a class="btn" href="#test">Start the test</a>`):`<a class="btn ghost" href="#plan">See the training weeks</a>`;
   const strip=P.weeks.map(x=>{const st=x.date<today?"done":x.date===today?"now":"later";return `<li class="${st}"><b>W${x.week}</b><span>${esc(fmtDate(x.date).replace(/^\w+, /,""))}</span><i>${kind(x)}</i></li>`}).join("");
   return `<section class="start"><h2>${w&&w.date===today?"Today":"What's next"}</h2><p class="todayline">${esc(now)}</p>${go}
   <ol class="wstrip">${strip}</ol>
-  <h3>How it works</h3><p>A 6-week check on how strong Mason is, done on Saturdays instead of his normal Saturday workout.</p>
-  <ol class="steps"><li><b>Week 1, test.</b> He does 6 short tests (squat, deadlift, press, push-ups, pull-ups, an 8-minute workout). You type in each result.</li><li><b>Weeks 2 to 5, training.</b> One workout each Saturday. The app works out his weights from his test, so they're made for him.</li><li><b>Week 6, retest.</b> Same 6 tests again. Results puts both side by side so you can see what went up.</li></ol>
+  <h3>How it works</h3><p>${Y('A 6-week check on how strong Mason is, done on Saturdays instead of his normal Saturday workout.','A 6-week check on how strong you are. You do it on Saturdays instead of your normal Saturday workout.')}</p>
+  <ol class="steps"><li><b>Week 1, test.</b> ${Y('He does','You do')} 6 short tests (squat, deadlift, press, push-ups, pull-ups, an 8-minute workout). ${Y('You type in each result.','Type in each result as you go.')}</li><li><b>Weeks 2 to 5, training.</b> One workout each Saturday. ${Y("The app works out his weights from his test, so they're made for him.","The app works out your weights from your test, so they're made for you.")}</li><li><b>Week 6, retest.</b> Same 6 tests again. Results puts both side by side so you can see what went up.</li></ol>
   </section>`}
 const TAB_OF={today:"today",test:"test",plan:"plan",res:"res",std:"res",help:"help",swap:"help",safe:"help"};
 function showTab(){const t=TAB_OF[location.hash.slice(1)]||"today";
@@ -213,11 +214,11 @@ function showTab(){const t=TAB_OF[location.hash.slice(1)]||"today";
   document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-selected",a.dataset.tab===t))}
 addEventListener("hashchange",()=>{showTab();scrollTo(0,0)});
 function render(){const h=P.header;
-  $("app").innerHTML=`<div class="hero"><p class="k">CrossFit test, 6 Saturdays</p><h1>How strong is Mason?</h1></div>
+  $("app").innerHTML=`<div class="hero"><p class="k">CrossFit test, 6 Saturdays</p><h1>${Y('How strong is Mason?','How strong are you?')}</h1></div>
   <nav class="chips tabs" role="tablist"><a href="#today" data-tab="today">Today</a><a href="#test" data-tab="test">Test</a><a href="#plan" data-tab="plan">Training</a><a href="#res" data-tab="res">Results</a><a href="#help" data-tab="help">Help</a></nav>
   <div data-pane="today">${startHTML()}<details class="pinfo"><summary>Program details</summary><dl><dt>Goal</dt><dd>${esc(h.goal)}</dd><dt>Days</dt><dd>${esc(h.days)}</dd><dt>Time</dt><dd>${esc(h.minutes)}</dd><dt>Gear</dt><dd>${esc(h.equipment)}</dd><dt>Level</dt><dd>${esc(h.experience)}</dd></dl></details></div>
   
-  <section id="plan" data-pane="plan"><h2>6-week plan</h2><p class="lede">Training weights fill in from his test day numbers. Until then they use starting guesses (squat ${GUESS.zsq}, deadlift ${GUESS.dl}, press ${GUESS.sp} lb).</p>${weeksHTML()}
+  <section id="plan" data-pane="plan"><h2>6-week plan</h2><p class="lede">Training weights fill in from ${Y('his','your')} test day numbers. Until then they use starting guesses (squat ${GUESS.zsq}, deadlift ${GUESS.dl}, press ${GUESS.sp} lb).</p>${weeksHTML()}
   <h3 style="font-size:16px;margin:14px 0 4px">How it moves up</h3><ul class="plain">${P.progression_rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></section>
   <section id="test" data-pane="test"><h2>Test day</h2><p class="lede">Do the 10-minute warm-up first, then the tests in this order. Fill in each one as you go and tap Save.</p>
   <div class="test" style="border-left-color:var(--hot)"><h3>10-minute warm-up</h3><ol>${P.general_warmup.steps.map(s=>`<li><b>${esc(s.move)}</b>: ${esc(s.dose)}${s.note?` <span class="nt">${esc(s.note)}</span>`:""}</li>`).join("")}</ol></div>
@@ -226,14 +227,14 @@ function render(){const h=P.header;
   <button class="btn" id="save">Save test results for ${esc(fmtDate(today))}</button><p id="msg" aria-live="polite">${msg}</p>
   <h3 style="font-size:16px;margin:14px 0 4px">How the 1-rep max estimate works</h3><div class="math"><b>${esc(P.e1rm.formula)}</b><br>${esc(P.e1rm.worked_example)}<br>${esc(P.e1rm.second_example)}<br><span class="nt">${esc(P.e1rm.limits)}</span></div></section>
   <div data-pane="res"><section id="res"><h2>Results</h2><p class="lede">Every saved test, oldest first.</p>${resultsHTML()}</section>
-  <section id="std"><h2>Where he stands</h2>${standardsHTML()}</section>
+  <section id="std"><h2>${Y('Where he stands','Where you stand')}</h2>${standardsHTML()}</section>
   </div><div data-pane="help"><section id="swap"><h2>Swaps</h2><table><thead><tr><th>Exercise</th><th>No equipment</th><th>If it hurts</th></tr></thead><tbody>${P.swaps.map(s=>`<tr><td><b>${esc(s.exercise)}</b></td><td>${esc(s.swap_equipment)}</td><td>${esc(s.swap_pain)}</td></tr>`).join("")}</tbody></table></section>
   <section id="safe"><h2>Safety</h2><ul class="plain">${P.safety.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3 style="font-size:16px;margin:12px 0 4px">Stop and change it</h3><ul class="plain">${P.stop_rules.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
   <h3 style="font-size:16px;margin:12px 0 4px">Every move</h3><table><tbody>${Object.entries(P.movement_notes).map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></section></div>`;
   for(const id in LIFTS)calc(id);
   showTab();
 }
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="bw"){bw=+t.value||97;ls.set("cft-bw",bw);const s=$("std");s.innerHTML=`<h2>Where he stands</h2>`+standardsHTML();const b=$("bw");b.focus();b.setSelectionRange?.(9,9);return}if(t.dataset.t)calc(t.dataset.t)});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="bw"){bw=+t.value||97;ls.set("cft-bw",bw);const s=$("std");s.innerHTML=`<h2>${Y('Where he stands','Where you stand')}</h2>`+standardsHTML();const b=$("bw");b.focus();b.setSelectionRange?.(9,9);return}if(t.dataset.t)calc(t.dataset.t)});
 document.addEventListener("click",async e=>{if(e.target.id!=="save")return;const b=e.target,o={};
   document.querySelectorAll("[data-t]").forEach(i=>{if(i.value!==""){(o[i.dataset.t]=o[i.dataset.t]||{})[i.dataset.f]=i.value}});
   if(!Object.keys(o).length){$("msg").innerHTML=`<span class="err">Fill in at least one test first.</span>`;return}
@@ -241,10 +242,15 @@ document.addEventListener("click",async e=>{if(e.target.id!=="save")return;const
   const log={day:"cft",date:today,title:"CrossFit test",tests:o,text,at:Date.now()};b.disabled=true;b.textContent="Saving…";
   try{await rpc("replog_save_log",{code,log_id:today+"-cft",log});tests=tests.filter(l=>l.date!==today).concat([log]);msg=`<span class="ok">Saved.</span>`;render();location.hash="res"}
   catch(err){b.disabled=false;b.textContent="Save test results";$("msg").innerHTML=`<span class="err">${err.status?"Couldn't save: "+esc(err.message):"No connection. Try again when you're online."}</span>`}});
+const YOU=[[/Evan puts his/g,"Evan puts HIS_"],[/so he can write/g,"so HE_ can write"],[/He calls the set/g,"HE2_ calls the set"],
+ [/Mason is 14 and/g,"You're 14 and"],[/Mason never attempts/g,"You never attempt"],[/how strong Mason is/g,"how strong you are"],[/Evan shows Mason/g,"Evan shows you"],
+ [/If he can do/g,"If you can do"],[/If he misses/g,"If you miss"],[/If he has/g,"If you have"],[/so he is fresh/g,"so you're fresh"],[/\bhis\b/g,"your"],[/\bhim\b/g,"you"],
+ [/HIS_/g,"his"],[/HE_/g,"he"],[/HE2_/g,"He"]];
+function toYou(x){if(typeof x==="string")return YOU.reduce((t,[a,b])=>t.replace(a,b),x);if(Array.isArray(x))return x.map(toYou);if(x&&typeof x==="object"){for(const k in x)x[k]=toYou(x[k]);return x}return x}
 async function load(){
   try{P=await (await fetch("cft.json",{cache:"no-cache"})).json()}catch(e){$("app").innerHTML=`<p class="err" style="padding:16px">Couldn't load the program. Reload the page.</p>`;return}
   if(!code){$("app").innerHTML=`<p style="padding:16px">Open RepLog and enter your passcode first.</p>`;return}
-  try{const d=await rpc("replog_load",{code});role=d.role;tests=(d.logs||[]).filter(l=>l.day==="cft")}catch(e){$("app").innerHTML=`<p class="err" style="padding:16px">Couldn't load. Check your internet and reload.</p>`;return}
+  try{const d=await rpc("replog_load",{code});role=d.role;tests=(d.logs||[]).filter(l=>l.day==="cft");if(role!=="coach")toYou(P)}catch(e){$("app").innerHTML=`<p class="err" style="padding:16px">Couldn't load. Check your internet and reload.</p>`;return}
   render()}
 load();
 </script>
