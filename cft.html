@@ -72,6 +72,7 @@ h1,h2,h3,.n,.calc b,td.num,input[type=number],.btn{font-family:"Barlow Condensed
 .btn{background:var(--ink);color:var(--bg);font-size:20px}
 .opt:has(input:checked){box-shadow:inset 4px 0 0 #C8102E}
 .math{background:var(--card)}
+.start{padding:18px 16px 4px}.steps{margin:6px 0 10px;padding-left:22px;font-size:16px}.steps li{margin:4px 0}.todayline{font-weight:700;font-size:17px;margin:8px 0}a.btn{text-align:center;line-height:52px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -130,9 +131,13 @@ function standardsHTML(){const {m,src}=maxes();const mine={squat:m.zsq,deadlift:
    return `<tr><td><b>${esc(s.lift)}</b><div class="nt">${esc(s.unit)}</div></td><td>${esc(s.beginner)}</td><td>${esc(s.intermediate)}</td><td>${esc(s.advanced)}</td><td class="you">${you}</td></tr>`}).join("")}</tbody></table>
   <p class="lede" style="margin-top:10px">${esc(P.teen_note)}</p><ul class="plain">${P.how_to_read.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
 
+function startHTML(){const i=P.weeks.findIndex(w=>w.date>=today),w=P.weeks[i];
+  const now=!w?`The 6 weeks are done. Check Results to compare Jan 2 with Feb 6.`:w.date===today?(w.type==="train"?`Today is week ${w.week}: a training day. Open W${w.week} in the plan and do it top to bottom.`:`Today is ${w.type==="test"?"test day":"retest day"}. Do the warm-up, then each test in order, and type in what he did.`):`Next up: week ${w.week}, ${fmtDate(w.date)} (${w.type==="train"?"training":w.type==="test"?"test day":"retest"}).`;
+  const go=w&&w.date===today?(w.type==="train"?`<a class="btn" href="#plan">Open week ${w.week}</a>`:`<a class="btn" href="#test">Start the test</a>`):"";
+  return `<section class="start"><h2>How this works</h2><ol class="steps"><li><b>Jan 2, test day.</b> Find out how strong he is. Type in each result.</li><li><b>Jan 9 to 30, training.</b> One Saturday a week. The weights are worked out from his test.</li><li><b>Feb 6, retest.</b> Same test again. Results shows how much he went up.</li></ol><p class="todayline">${esc(now)}</p>${go}</section>`}
 function render(){const h=P.header;
   $("app").innerHTML=`<div class="hero"><p class="k">CROSSFIT TEST · 6 SATURDAYS</p><h1>How strong is Mason?</h1><dl><dt>Goal</dt><dd>${esc(h.goal)}</dd><dt>Days</dt><dd>${esc(h.days)}</dd><dt>Time</dt><dd>${esc(h.minutes)}</dd><dt>Gear</dt><dd>${esc(h.equipment)}</dd><dt>Level</dt><dd>${esc(h.experience)}</dd></dl></div>
-  <nav class="chips"><a href="#plan">6-week plan</a><a href="#test">Test day</a><a href="#res">Results</a><a href="#std">Where he stands</a><a href="#swap">Swaps</a><a href="#safe">Safety</a></nav>
+  ${startHTML()}<nav class="chips"><a href="#plan">6-week plan</a><a href="#test">Test day</a><a href="#res">Results</a><a href="#std">Where he stands</a><a href="#swap">Swaps</a><a href="#safe">Safety</a></nav>
   <section id="plan"><h2>6-week plan</h2><p class="lede">Training weights fill in from his test day numbers. Until then they use starting guesses (squat ${GUESS.zsq}, deadlift ${GUESS.dl}, press ${GUESS.sp} lb).</p>${weeksHTML()}
   <h3 style="font-size:16px;margin:14px 0 4px">How it moves up</h3><ul class="plain">${P.progression_rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></section>
   <section id="test"><h2>Test day</h2><p class="lede">Do the 10-minute warm-up first, then the tests in this order. Fill in each one as you go and tap Save.</p>
