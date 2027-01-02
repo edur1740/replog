@@ -44,20 +44,44 @@ textarea{min-height:70px;resize:vertical}
 .coach .q{white-space:pre-wrap;color:var(--mute);margin:4px 0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style id="plates">
-:root{--bg:#E7E8E3;--card:#fff;--ink:#111315;--mute:#565B63;--line:#D5D7D1;--field:#F1F2EE;--acc:#111315;--acc2:#F1F2EE}
-@media (prefers-color-scheme:dark){:root{--bg:#111214;--card:#1B1D20;--ink:#F1F1EE;--mute:#A2A7AE;--line:#2C2F33;--field:#15171A;--acc:#F1F1EE;--acc2:#1B1D20}}
-body{font-family:Barlow,system-ui,sans-serif}
-h1,h2,h3,.n,.calc b,td.num,input[type=number],.btn{font-family:"Barlow Condensed",system-ui,sans-serif;letter-spacing:0}
-.day,.test,.opt,.coach,.chips a{border:0!important;border-radius:8px}
-.test{border-left:6px solid #C8102E!important}
-#t-dl{border-left-color:#1F4FBF!important}#t-sp{border-left-color:#E0B000!important}#t-pu{border-left-color:#1E8E3E!important}#t-pull{border-left-color:#C8102E!important}#t-wod{border-left-color:#1F4FBF!important}
-.hero{background:#111315}.hero .k{color:#FF4D5E}.hero h1{font-size:40px}
-.wk .n{font-size:34px;color:#C8102E}.wk:nth-of-type(2) .n{color:#1F4FBF}.wk:nth-of-type(3) .n{color:#E0B000}.wk:nth-of-type(4) .n{color:#1E8E3E}
-.btn{background:var(--ink);color:var(--bg);font-size:20px}
-.opt:has(input:checked){box-shadow:inset 4px 0 0 #C8102E}
-.math{background:var(--card)}
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<script>try{const t=JSON.parse(localStorage.getItem("mw-theme")||'"auto"');if(t==="light"||t==="dark")document.documentElement.dataset.rl=t}catch(e){}</script>
+<style id="clean">
+/* Clean white, matches the RepLog app */
+:root,:root[data-rl=light]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mute:#6e6e6a;--soft:#a3a3a0;--line:#efefec;--field:#f4f4f1;--panel:#F6F5F2;--acc:#E4572E;--acc2:#F6F5F2;--hot:#E4572E;--done:#2f8a5b;--doneBg:#eef6f1;--warn:#c4321c;--serif:"Instrument Serif",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-rl=light]){color-scheme:dark;--bg:#0e0e0d;--card:#0e0e0d;--ink:#f3f2ee;--mute:#a09f99;--soft:#6f6e69;--line:#222220;--field:#1c1c1a;--panel:#181816;--acc:#F26A43;--acc2:#181816;--hot:#F26A43;--done:#5cc48c;--doneBg:#15241b;--warn:#ff7f6b}}
+:root[data-rl=dark]{color-scheme:dark;--bg:#0e0e0d;--card:#0e0e0d;--ink:#f3f2ee;--mute:#a09f99;--soft:#6f6e69;--line:#222220;--field:#1c1c1a;--panel:#181816;--acc:#F26A43;--acc2:#181816;--hot:#F26A43;--done:#5cc48c;--doneBg:#15241b;--warn:#ff7f6b}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc)}
+input,textarea,select{border:0!important;background:var(--field)!important;border-radius:12px!important;color:var(--ink);min-height:46px}
+.btn{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:14px;font-weight:600;font-size:17px;min-height:54px}
+.btn.ghost{background:var(--field)!important;color:var(--ink)!important}
+.err{color:var(--warn)}.ok{color:var(--done)}
+main{padding:20px 20px 130px}
+header b{font-family:var(--serif);font-weight:400;font-size:28px}
+header img{display:none}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,11vw,46px);line-height:1.02;letter-spacing:-.01em;margin:0 0 8px}
+.lede{color:var(--mute);font-size:15px}
+.day{background:none;border:0;border-radius:0;padding:0;margin:0 0 30px}
+.day h2{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.day .sub{color:var(--mute);font-size:15px}
+fieldset{border-top:1px solid var(--line);padding:14px 0}
+legend{font-weight:600;font-size:16px}
+.opts{gap:8px}
+.opt{border:0;border-radius:14px;background:var(--field);padding:13px 14px;align-items:center}
+.opt input{min-height:0;width:20px;height:20px;accent-color:var(--ink);margin:0}
+.opt span{font-weight:600}.opt small{color:var(--mute);font-size:14px}
+.opt:has(input:checked){background:var(--ink);color:var(--bg);box-shadow:none}
+.opt:has(input:checked) small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.opt:has(input:checked) input{accent-color:var(--acc)}
+.cur{border:0;padding:0;margin-left:8px;font-size:12px;font-weight:600;color:var(--acc)}
+label.t{font-weight:600;font-size:16px}
+.bar{background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
+.note{background:var(--doneBg);color:var(--done);border-radius:14px}
+.coach{background:var(--panel);border:0;border-left:0;border-radius:20px;padding:16px 18px}
+.coach h2{font-size:14px;font-weight:600;color:var(--acc)}
+.coach .q{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -85,7 +109,7 @@ async function load(){
 }
 function choiceRows(day,it){
   const opts=[{n:it.n,t:it.t,w:it.w},...(it.alts||[])],cur=picks?.days?.[day]?.[it.id]??-1;
-  return `<fieldset><legend>${esc(it.n)}</legend><div class="opts">${opts.map((o,k)=>`<label class="opt"><input type="radio" name="${day}-${esc(it.id)}" value="${k-1}" ${cur===k-1?"checked":""}><div><span>${esc(o.n)}${k===0?`<em class="cur">now</em>`:""}</span><small>${esc([o.t,o.w].filter(Boolean).join(" · "))}</small></div></label>`).join("")}</div></fieldset>`;
+  return `<fieldset><legend>${esc(it.n)}</legend><div class="opts">${opts.map((o,k)=>`<label class="opt"><input type="radio" name="${day}-${esc(it.id)}" value="${k-1}" ${cur===k-1?"checked":""}><div><span>${esc(o.n)}${k===0?`<em class="cur">now</em>`:""}</span><small>${esc([o.t,o.w].filter(Boolean).join(", "))}</small></div></label>`).join("")}</div></fieldset>`;
 }
 function coachView(){
   if(!picks)return `<div class="coach"><h2>Mason's answers</h2><p class="q">He hasn't sent his picks yet. Send him this page's link.</p></div>`;

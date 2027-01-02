@@ -58,21 +58,69 @@ ul.plain{padding-left:20px;margin:6px 0}
 .err{color:var(--warn);font-weight:600}.ok{color:var(--done);font-weight:700}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style id="plates">
-:root{--bg:#E7E8E3;--card:#fff;--ink:#111315;--mute:#565B63;--line:#D5D7D1;--field:#F1F2EE;--acc:#111315;--acc2:#F1F2EE}
-@media (prefers-color-scheme:dark){:root{--bg:#111214;--card:#1B1D20;--ink:#F1F1EE;--mute:#A2A7AE;--line:#2C2F33;--field:#15171A;--acc:#F1F1EE;--acc2:#1B1D20}}
-body{font-family:Barlow,system-ui,sans-serif}
-h1,h2,h3,.n,.calc b,td.num,input[type=number],.btn{font-family:"Barlow Condensed",system-ui,sans-serif;letter-spacing:0}
-.day,.test,.opt,.coach,.chips a{border:0!important;border-radius:8px}
-.test{border-left:6px solid #C8102E!important}
-#t-dl{border-left-color:#1F4FBF!important}#t-sp{border-left-color:#E0B000!important}#t-pu{border-left-color:#1E8E3E!important}#t-pull{border-left-color:#C8102E!important}#t-wod{border-left-color:#1F4FBF!important}
-.hero{background:#111315}.hero .k{color:#FF4D5E}.hero h1{font-size:40px}
-.wk .n{font-size:34px;color:#C8102E}.wk:nth-of-type(2) .n{color:#1F4FBF}.wk:nth-of-type(3) .n{color:#E0B000}.wk:nth-of-type(4) .n{color:#1E8E3E}
-.btn{background:var(--ink);color:var(--bg);font-size:20px}
-.opt:has(input:checked){box-shadow:inset 4px 0 0 #C8102E}
-.math{background:var(--card)}
-.start{padding:18px 16px 4px}.steps{margin:6px 0 10px;padding-left:22px;font-size:16px}.steps li{margin:4px 0}.todayline{font-weight:700;font-size:17px;margin:8px 0}a.btn{text-align:center;line-height:52px;text-decoration:none}
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<script>try{const t=JSON.parse(localStorage.getItem("mw-theme")||'"auto"');if(t==="light"||t==="dark")document.documentElement.dataset.rl=t}catch(e){}</script>
+<style id="clean">
+/* Clean white, matches the RepLog app */
+:root,:root[data-rl=light]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--mute:#6e6e6a;--soft:#a3a3a0;--line:#efefec;--field:#f4f4f1;--panel:#F6F5F2;--acc:#E4572E;--acc2:#F6F5F2;--hot:#E4572E;--done:#2f8a5b;--doneBg:#eef6f1;--warn:#c4321c;--serif:"Instrument Serif",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-rl=light]){color-scheme:dark;--bg:#0e0e0d;--card:#0e0e0d;--ink:#f3f2ee;--mute:#a09f99;--soft:#6f6e69;--line:#222220;--field:#1c1c1a;--panel:#181816;--acc:#F26A43;--acc2:#181816;--hot:#F26A43;--done:#5cc48c;--doneBg:#15241b;--warn:#ff7f6b}}
+:root[data-rl=dark]{color-scheme:dark;--bg:#0e0e0d;--card:#0e0e0d;--ink:#f3f2ee;--mute:#a09f99;--soft:#6f6e69;--line:#222220;--field:#1c1c1a;--panel:#181816;--acc:#F26A43;--acc2:#181816;--hot:#F26A43;--done:#5cc48c;--doneBg:#15241b;--warn:#ff7f6b}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc)}
+input,textarea,select{border:0!important;background:var(--field)!important;border-radius:12px!important;color:var(--ink);min-height:46px}
+.btn{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:14px;font-weight:600;font-size:17px;min-height:54px}
+.btn.ghost{background:var(--field)!important;color:var(--ink)!important}
+.err{color:var(--warn)}.ok{color:var(--done)}
+main{padding-bottom:60px}
+.hero{background:none;color:var(--ink);padding:26px 20px 8px}
+.hero .k{color:var(--acc);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;margin:0 0 4px}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,12vw,50px);line-height:1;letter-spacing:-.01em;margin:0 0 16px}
+.hero dl{gap:6px 16px;font-size:15px}
+.hero dt{color:var(--mute);font-weight:500}.hero dd{color:var(--ink)}
+.start{margin:22px 20px 6px;padding:20px 18px 14px;background:var(--panel);border-radius:20px}
+.start h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0 0 6px}
+.steps{padding-left:22px;margin:6px 0 10px;font-size:16px;line-height:1.45}.steps li{margin:8px 0}.steps li::marker{color:var(--acc);font-weight:700}
+.todayline{font-size:17px;font-weight:600;margin:12px 0 4px}
+a.btn{display:block;text-align:center;line-height:54px;text-decoration:none}
+.chips{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line);padding:10px 20px;gap:18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{border:0!important;background:none!important;border-radius:0!important;padding:8px 0!important;font-size:15px;font-weight:600;color:var(--ink)}
+.chips a:first-child{color:var(--acc)}
+section{padding:30px 20px 4px}
+h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--mute);font-size:15px;line-height:1.45}
+.wk{border-top:1px solid var(--line);padding:14px 0}
+.wk summary{align-items:center;gap:14px;min-height:48px}
+.wk .n{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1;color:var(--soft);min-width:46px}
+.wk.now .n,.wk[open] .n{color:var(--acc)}
+.wk .t{font-size:17px;font-weight:700;line-height:1.25}.wk .s{font-size:14px;color:var(--mute);margin-top:2px}
+.blk{margin:14px 0 4px 60px}
+.blk h3{font-size:15px;margin:0 0 4px}.blk h3 small{color:var(--mute);font-weight:500}
+.it{border-bottom:1px solid var(--line);padding:9px 0}
+.it b{font-weight:600}.it .rx{font-size:15px}.it .nt,.nt{color:var(--mute);font-size:14px}
+.ld{color:var(--ink);font-weight:700}
+.test{background:var(--panel);border:0!important;border-left:0!important;border-radius:20px;padding:18px 18px 16px;margin:0 0 14px}
+.test h3{font-size:20px;margin:0 0 2px}
+.test .sub{color:var(--mute);font-size:15px}
+.test ol{font-size:15px;line-height:1.45;padding-left:20px}.test ol li{margin:4px 0}
+.ramp{font-size:15px}
+.row{gap:10px;margin-top:12px}
+.row label{font-size:14px;font-weight:500;color:var(--mute);gap:4px}
+.test input{background:var(--bg)!important}
+.test input[type=number]{width:96px;font-size:20px;font-weight:600;text-align:center}
+.calc{font-size:14px;color:var(--mute);margin-top:10px}.calc b{color:var(--acc);font-size:17px}
+.math{background:var(--panel);border-radius:18px;padding:16px;font-size:15px;line-height:1.5}
+table{font-size:14px;display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+th,td{border-bottom:1px solid var(--line);padding:9px 6px}
+th{font-size:13px;font-weight:500;color:var(--soft)}
+td.num{font-weight:600}
+.you{color:var(--acc);font-weight:700}
+.lvl{background:var(--field);color:var(--ink);border-radius:6px}
+ul.plain{padding-left:20px;line-height:1.5}ul.plain li{margin:4px 0}
+section>h3{font-size:17px!important;margin:22px 0 6px!important}
+#msg{min-height:20px}
 </style>
 </head>
 <body>
@@ -96,9 +144,9 @@ function maxes(){const m={...GUESS},src={};for(const id in LIFTS){const t=first(
 function itemHTML(it){const {m}=maxes(),k=PCTKEY[it.id];let load=esc(it.load||"");
   let reps=it.reps;const pmax=+first("pu",t=>+t.r>0)?.r||17,hang=+first("pull",t=>+t.x>0)?.x||15;if(it.pct_of_hang){reps=Math.max(5,Math.round(it.pct_of_hang*hang))+" s";load=`${Math.round(it.pct_of_hang*100)}% of his ${hang}-second hang`}if(it.pct_of_max&&it.id==="pu"){reps=Math.max(1,Math.round(it.pct_of_max*pmax));load=`${Math.round(it.pct_of_max*100)}% of his ${pmax}-rep max`}
   if(it.pct&&k){const raw=down(it.pct*m[k]),cap=k==="dl"&&raw>85;load=`<span class="ld">${fmt(cap?85:raw)} lb</span> <span class="nt">(${Math.round(it.pct*1000)/10}% of ${m[k]} lb${cap?"; the bar tops out at 85 lb, so add reps instead, see the 85 lb rule":""})</span>`}
-  return `<div class="it"><b>${esc(it.name)}</b><span class="rx">${esc([it.sets>1&&it.sets+" sets",reps].filter(Boolean).join(" × "))}${load?" · "+load:""}${it.rest?" · rest "+esc(it.rest):""}</span>${it.note?`<div class="nt">${esc(it.note)}</div>`:""}</div>`}
+  return `<div class="it"><b>${esc(it.name)}</b><span class="rx">${esc([it.sets>1&&it.sets+" sets",reps].filter(Boolean).join(" × "))}${load?", "+load:""}${it.rest?", rest "+esc(it.rest):""}</span>${it.note?`<div class="nt">${esc(it.note)}</div>`:""}</div>`}
 function weeksHTML(){const cur=P.weeks.findIndex(w=>w.date>=today);
-  return P.weeks.map((w,i)=>`<details class="wk${i===cur?" now":""}" ${i===cur?"open":""}><summary><span class="n">W${w.week}</span><span><span class="t">${esc(w.focus)}</span><span class="s">${esc(fmtDate(w.date))} · ${w.type==="train"?"Training":w.type==="test"?"Test day":"Retest"} · ${w.blocks.reduce((a,b)=>a+(+b.minutes||0),0)} min</span></span></summary>
+  return P.weeks.map((w,i)=>`<details class="wk${i===cur?" now":""}" ${i===cur?"open":""}><summary><span class="n">W${w.week}</span><span><span class="t">${esc(w.focus)}</span><span class="s">${esc(fmtDate(w.date))}, ${w.type==="train"?"Training":w.type==="test"?"Test day":"Retest"}, ${w.blocks.reduce((a,b)=>a+(+b.minutes||0),0)} min</span></span></summary>
   ${w.blocks.map(b=>`<div class="blk"><h3>${esc(b.name)}<small>${esc(b.minutes)} min</small></h3>${(b.items||[]).map(itemHTML).join("")}</div>`).join("")}</details>`).join("")}
 function fmtDate(d){const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}
 
@@ -107,7 +155,7 @@ function testHTML(t){const saved=latestToday()?.tests?.[t.id]||{};const isLift=t
    :t.id==="wod"?`<label>Rounds<input type="number" inputmode="numeric" data-t="wod" data-f="r" value="${esc(saved.r||"")}"></label><label>Extra reps<input type="number" inputmode="numeric" data-t="wod" data-f="x" value="${esc(saved.x||"")}"></label>`
    :t.id==="pull"?`<label>Pull-ups<input type="number" inputmode="numeric" data-t="pull" data-f="r" value="${esc(saved.r||"")}"></label><label>Hang (sec) if 0<input type="number" inputmode="numeric" data-t="pull" data-f="x" value="${esc(saved.x||"")}"></label>`
    :`<label>Reps<input type="number" inputmode="numeric" data-t="${t.id}" data-f="r" value="${esc(saved.r||"")}"></label>`;
-  return `<div class="test" id="t-${t.id}"><h3>${esc(t.name)}</h3><p class="sub">${esc(t.minutes)} min · rest ${esc(t.rest_between_attempts||"")}</p>
+  return `<div class="test" id="t-${t.id}"><h3>${esc(t.name)}</h3><p class="sub">${esc(t.minutes)} min, rest ${esc(t.rest_between_attempts||"")}</p>
   <p class="nt" style="margin:0 0 6px;font-size:14px"><b>Warm-up:</b> ${esc(t.lift_warmup||"")}</p>
   ${t.ramp?.length?`<div class="ramp"><b>Ramp-up:</b> ${t.ramp.map(r=>esc(`${r.weight_or_dose} × ${r.reps} (rest ${r.rest})`)).join(", ")}</div>`:""}
   <ol>${(t.how_to_test||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
@@ -136,7 +184,7 @@ function startHTML(){const i=P.weeks.findIndex(w=>w.date>=today),w=P.weeks[i];
   const go=w&&w.date===today?(w.type==="train"?`<a class="btn" href="#plan">Open week ${w.week}</a>`:`<a class="btn" href="#test">Start the test</a>`):"";
   return `<section class="start"><h2>How this works</h2><ol class="steps"><li><b>Jan 2, test day.</b> Find out how strong he is. Type in each result.</li><li><b>Jan 9 to 30, training.</b> One Saturday a week. The weights are worked out from his test.</li><li><b>Feb 6, retest.</b> Same test again. Results shows how much he went up.</li></ol><p class="todayline">${esc(now)}</p>${go}</section>`}
 function render(){const h=P.header;
-  $("app").innerHTML=`<div class="hero"><p class="k">CROSSFIT TEST · 6 SATURDAYS</p><h1>How strong is Mason?</h1><dl><dt>Goal</dt><dd>${esc(h.goal)}</dd><dt>Days</dt><dd>${esc(h.days)}</dd><dt>Time</dt><dd>${esc(h.minutes)}</dd><dt>Gear</dt><dd>${esc(h.equipment)}</dd><dt>Level</dt><dd>${esc(h.experience)}</dd></dl></div>
+  $("app").innerHTML=`<div class="hero"><p class="k">CrossFit test, 6 Saturdays</p><h1>How strong is Mason?</h1><dl><dt>Goal</dt><dd>${esc(h.goal)}</dd><dt>Days</dt><dd>${esc(h.days)}</dd><dt>Time</dt><dd>${esc(h.minutes)}</dd><dt>Gear</dt><dd>${esc(h.equipment)}</dd><dt>Level</dt><dd>${esc(h.experience)}</dd></dl></div>
   ${startHTML()}<nav class="chips"><a href="#plan">6-week plan</a><a href="#test">Test day</a><a href="#res">Results</a><a href="#std">Where he stands</a><a href="#swap">Swaps</a><a href="#safe">Safety</a></nav>
   <section id="plan"><h2>6-week plan</h2><p class="lede">Training weights fill in from his test day numbers. Until then they use starting guesses (squat ${GUESS.zsq}, deadlift ${GUESS.dl}, press ${GUESS.sp} lb).</p>${weeksHTML()}
   <h3 style="font-size:16px;margin:14px 0 4px">How it moves up</h3><ul class="plain">${P.progression_rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></section>
