@@ -285,7 +285,7 @@ const todayKey=()=>wd()>=1&&wd()<=5?DAYS[wd()-1][0]:"mon";
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ME=["e1","e2","e3","e4","e5"];
 const dayName=k=>(k==="sat"||k==="sun")?"Saturday Sunday".split(" ")[k==="sat"?0:1]:/^e\d$/.test(k)?((plans&&plans[k]?.title)||("Day "+k[1])):DAYS.find(d=>d[0]===k)[2];
-let who=ls.get("mw-who","mason");
+let who=ls.get("mw-who","me");
 const isMe=()=>who==="me"&&role==="coach";
 const mine=l=>l.day==="me"||/^e\d$/.test(l.day||"");
 
@@ -700,7 +700,7 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="59";
+const APPV="60";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
