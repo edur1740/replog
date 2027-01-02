@@ -209,7 +209,7 @@ function startRest(n){T={kind:"rest",name:n,end:Date.now()+restLen(n)*1000};go("
 function startTimer(){const it=W.items[W.i];T=it.type==="time"?{kind:"up",t0:Date.now()+3000}:{kind:"down",segs:segs(it),k:0};if(T.kind==="down")T.end=Date.now()+T.segs[0].s*1000;go("clock")}
 function left(){return T.kind==="up"?Math.floor((Date.now()-T.t0)/1000):Math.max(0,Math.ceil((T.end-Date.now())/1000))}
 setInterval(()=>{
-  if(view==="clock"&&T&&!T.over){const n=left(),el=$("t");if(el)el.textContent=T.kind==="up"?(n<0?String(-n):mmss(n)):mmss(n);
+  if(view==="clock"&&T&&!T.over){const n=left(),el=$("t");if(el){const x=T.kind==="up"&&n<0?String(-n):mmss(n);if(el.textContent!==x)el.textContent=x}
     if(T.kind!=="up"&&n<=0){beep();
       if(T.kind==="down"&&T.k<T.segs.length-1){T.k++;T.end=Date.now()+T.segs[T.k].s*1000;draw()}
       else{const was=T;T.over=true;draw();setTimeout(()=>{if(T===was)endClock()},3500)}}
@@ -223,8 +223,9 @@ setInterval(()=>{if(!code)return;if(view==="home"||view==="idle")load().then(ok=
 
 /* ---- what's on screen ---- */
 const clockNow=()=>new Date().toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
-function head(){const wk=W&&/^(set|clock|end)$/.test(view);$("hl").innerHTML=view==="idle"?"":wk?`<b>${W.me?"Evan":"Mason"}</b>&ensp;${esc(W.title)}`:"<b>RepLog</b>";
-  const q=queue().length;$("hr").textContent=view==="idle"?"":(role&&(!online||q)?(online?"Saving  ":"No Wi-Fi, saved here  "):"")+clockNow()}
+let hh="",ht="";
+function head(){const wk=W&&/^(set|clock|end)$/.test(view);const h=view==="idle"?"":wk?`<b>${W.me?"Evan":"Mason"}</b>&ensp;${esc(W.title)}`:"<b>RepLog</b>";if(h!==hh)$("hl").innerHTML=hh=h;
+  const q=queue().length;const t=view==="idle"?"":(role&&(!online||q)?(online?"Saving  ":"No Wi-Fi, saved here  "):"")+clockNow();if(t!==ht)$("hr").textContent=ht=t}
 const showBox=it=>{const g=gifFor(it);return`<div class="show">${g?`<img src="${esc(g)}" alt="How to do ${esc(it.n)}">`:`<p class="${(it.tip||"").length>210?"l":(it.tip||"").length>135?"m":""}">${esc(it.tip||it.w||it.n)}</p>`}</div>`};
 function keys(o){for(const b of $("keys").children){const v=o[b.dataset.a];b.innerHTML=v?(Array.isArray(v)?`${v[0]}<small>${v[1]}</small>`:v):"";b.disabled=!v}}
 function prog(){const t=W?W.items.reduce((a,i)=>a+i.sets.length,0):0,c=W?W.items.reduce((a,i)=>a+i.sets.filter(s=>s.c).length,0):0;$("prog").firstElementChild.style.transform=`scaleX(${t&&/^(set|clock|end)$/.test(view)?c/t:0})`}
@@ -299,7 +300,7 @@ addEventListener("keydown",e=>{if(typing()||e.ctrlKey||e.altKey||e.metaKey||/^(F
 addEventListener("keyup",e=>{if(!typing())input(e.code,false)});
 addEventListener("blur",()=>{for(const a in down){clearTimeout(down[a].t);down[a].used=true;release(a)}});
 /* Arcade-button USB boards show up as a game controller */
-const pad={};(function poll(){for(const g of navigator.getGamepads?.()||[])if(g)g.buttons.forEach((b,i)=>{const id="pad"+i;if(b.pressed!==!!pad[id]){pad[id]=b.pressed;if(!typing())input(id,b.pressed)}});requestAnimationFrame(poll)})();
+const pad={};setInterval(()=>{for(const g of navigator.getGamepads?.()||[])if(g)g.buttons.forEach((b,i)=>{const id="pad"+i;if(b.pressed!==!!pad[id]){pad[id]=b.pressed;if(!typing())input(id,b.pressed)}})},25);
 for(const b of $("keys").children){b.tabIndex=-1;b.addEventListener("pointerdown",e=>{e.preventDefault();if(view!=="learn")press(b.dataset.a)});for(const ev of["pointerup","pointerleave","pointercancel"])b.addEventListener(ev,()=>release(b.dataset.a))}
 main.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;if(view==="home")who=+b.dataset.pick;else feel=+b.dataset.pick;draw()});
 document.addEventListener("pointerdown",()=>{if(view==="idle")home()});
