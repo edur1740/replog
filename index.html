@@ -95,7 +95,7 @@ button{cursor:pointer}
 .prog .fill{height:100%;background:var(--done);width:0;transition:width .25s}
 </style>
 <div class="top"><div class="wrap">
-  <div class="brand"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#2347c6"/><g fill="#fff"><rect x="70" y="91" width="52" height="10" rx="3"/><rect x="62" y="82" width="6" height="28" rx="2"/><rect x="124" y="82" width="6" height="28" rx="2"/><rect x="46" y="56" width="14" height="80" rx="5"/><rect x="132" y="56" width="14" height="80" rx="5"/><rect x="36" y="70" width="8" height="52" rx="4"/><rect x="148" y="70" width="8" height="52" rx="4"/><rect x="26" y="91" width="10" height="10" rx="3"/><rect x="156" y="91" width="10" height="10" rx="3"/></g></svg><h1>RepLog</h1></div><div class="tr"><div class="who" id="who" hidden><button data-who="mason">Mason</button><button data-who="me">Me</button></div><small id="sync" class="num"></small><button class="th" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><button class="th" id="theme" aria-label="Theme"></button></div></div>
+  <div class="brand"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#2347c6"/><g fill="#fff"><rect x="70" y="91" width="52" height="10" rx="3"/><rect x="62" y="82" width="6" height="28" rx="2"/><rect x="124" y="82" width="6" height="28" rx="2"/><rect x="46" y="56" width="14" height="80" rx="5"/><rect x="132" y="56" width="14" height="80" rx="5"/><rect x="36" y="70" width="8" height="52" rx="4"/><rect x="148" y="70" width="8" height="52" rx="4"/><rect x="26" y="91" width="10" height="10" rx="3"/><rect x="156" y="91" width="10" height="10" rx="3"/></g></svg><h1>RepLog</h1></div><div class="tr"><div class="who" id="who" hidden><button data-who="mason">Mason</button><button data-who="me">Me</button></div><small id="sync" class="num"></small><button class="th" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><button class="th" id="theme" aria-label="Theme"></button><button class="th" id="acct" aria-label="Account and sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button></div></div>
   <div class="prog" id="prog" hidden><div class="track"><div class="fill" id="fill"></div></div><span id="progt" class="num"></span></div>
 </div></div>
 
@@ -700,12 +700,16 @@ $("bell").addEventListener("click",async()=>{
     step("test");const r=await notifyFn({kind:"test",endpoint:sj.endpoint});
     if(r.sent)toast("Notifications on. Test sent!");else{toast("Signed up, but the test didn't go through.");rpc("replog_log_err",{code,msg:"test: "+JSON.stringify(r)}).catch(()=>{})}}
   catch(e){const m=`${$("bell").dataset.step}: ${e.name||""} ${e.message||e}`;toast("Couldn't turn on notifications ("+m+")");rpc("replog_log_err",{code,msg:m+" | "+navigator.userAgent}).catch(()=>{})}});
-const APPV="61";
+const APPV="62";
 async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APPV)$("upd").hidden=false}catch(e){}}
 $("updgo").addEventListener("click",async()=>{$("updgo").textContent="Reloading…";try{const rs=await navigator.serviceWorker?.getRegistrations?.();for(const r of rs||[])await r.update()}catch(e){}location.reload()});
 bellState();checkUpd();setInterval(()=>{if(!document.hidden)checkUpd()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 $("rest").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.r==="skip")rest.stop();else rest.add(+b.dataset.r)});
 $("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;who=b.dataset.who;ls.set("mw-who",who);ed=null;document.activeElement?.blur?.();render();scrollTo(0,0);livePull()});
+$("acct").addEventListener("click",()=>{if(!code)return;document.activeElement?.blur?.();
+  const name=role==="coach"?"Evan (coach)":"Mason";
+  $("main").innerHTML=`<div class="card lockc acctc"><h2>Account</h2><p class="hint">Signed in as <b>${name}</b> on this device.</p><p class="hint">Signing out forgets the passcode here. You'll need to type it again to get back in.</p><button class="btn" id="signout">Sign out</button><button class="btn ghost" id="acctback">Back</button></div>`;
+  $("acctback").onclick=()=>render();scrollTo(0,0)});
 $("theme").addEventListener("click",()=>{const o=["auto","light","dark"],t=ls.get("mw-theme","auto");ls.set("mw-theme",o[(o.indexOf(t)+1)%3]);applyTheme()});
 applyTheme();
 function start(data){
@@ -933,6 +937,7 @@ nav.tabs svg{width:23px;height:23px}
 .pill.Easy{color:#2f8a5b}.pill.Medium{color:var(--mid)}.pill.Hard{color:var(--warn)}
 .hlog{font-family:inherit;color:var(--mute);margin:0 0 14px}
 #signout{margin-top:24px}
+.acctc .btn{display:block;width:100%;margin-top:12px}
 /* progress page */
 .st b{font-family:var(--serif);font-weight:400;font-size:40px}.st span{color:var(--mute)}
 .pex{border-bottom:1px solid var(--line)!important;padding-bottom:20px!important}
